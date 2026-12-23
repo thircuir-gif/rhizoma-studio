@@ -24,8 +24,8 @@ button,input,select{font:inherit;color:inherit}
 .brand b{font-size:17px;font-weight:700;letter-spacing:-.01em}
 .brand input{flex:1;border:1px solid transparent;background:transparent;border-radius:6px;padding:4px 6px;font-weight:500;color:var(--mute);font-style:italic}
 .brand input:hover,.brand input:focus{border-color:var(--line);outline:none;color:var(--ink)}
-.tabs{display:grid;grid-template-columns:repeat(6,auto);gap:2px;margin:0 12px;padding:3px;background:var(--soft);border-radius:9px}
-.tabs button{border:0;background:transparent;padding:7px 4px;border-radius:7px;font-weight:600;font-size:12.5px;color:var(--mute);cursor:pointer}
+.tabs{display:grid;grid-template-columns:repeat(7,auto);gap:2px;margin:0 12px;padding:3px;background:var(--soft);border-radius:9px}
+.tabs button{border:0;background:transparent;padding:7px 2px;border-radius:7px;font-weight:600;font-size:12px;color:var(--mute);cursor:pointer}
 .tabs button[aria-selected=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .scroll{overflow-y:auto;flex:1;padding:6px 16px 24px}
 .pane[hidden]{display:none}
@@ -91,7 +91,7 @@ th{font-weight:600;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 10px;vertical-align:-1px}
 .legend i:first-child{margin-left:0}
 .legend .big{font-size:20px;font-weight:700;color:#fff}
-.busy{position:absolute;right:14px;bottom:14px;background:rgba(20,19,17,.78);color:#e9e4da;border-radius:9px;padding:7px 11px;font-size:12.5px}
+.busy{position:absolute;right:14px;bottom:62px;background:rgba(20,19,17,.78);color:#e9e4da;border-radius:9px;padding:7px 11px;font-size:12.5px}
 .loading{position:absolute;inset:0;display:grid;place-items:center;color:#cfc9bf;font-size:15px}
 .tag{position:absolute;transform:translate(-50%,-50%);background:rgba(20,19,17,.82);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:600;pointer-events:none;white-space:nowrap}
 @media(max-width:820px){body{overflow:auto}.app{grid-template-columns:1fr;grid-template-rows:56vh auto;height:auto}.stage{order:-1;height:56vh;position:sticky;top:0;z-index:2}.side{height:auto;border-right:0}.scroll{overflow:visible}.modes button{padding:6px 8px;font-size:12px}}
@@ -105,7 +105,8 @@ th{font-weight:600;color:var(--mute)}
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="shape">Hand</button>
       <button role="tab" aria-selected="false" data-tab="skin">Skin</button>
-      <button role="tab" aria-selected="false" data-tab="cast">Casting</button>
+      <button role="tab" aria-selected="false" data-tab="hand">By hand</button>
+      <button role="tab" aria-selected="false" data-tab="cast">Cast</button>
       <button role="tab" aria-selected="false" data-tab="mold">Mold</button>
       <button role="tab" aria-selected="false" data-tab="series">Series</button>
       <button role="tab" aria-selected="false" data-tab="export">Export</button>
@@ -118,40 +119,50 @@ th{font-weight:600;color:var(--mute)}
           <button class="btn" id="redo" disabled>Redo</button>
           <span class="num"><label for="seed" class="note" style="margin:0">Seed</label><input id="seed" type="number" min="1" max="99999" inputmode="numeric"></span>
         </div>
-        <p class="note">New hand keeps every setting and grows a different branching. The seed rebuilds the same hand.</p>
-        <h3>Pose</h3>
-        <div class="seg" id="pose"><button data-v="stand">Flat hand</button><button data-v="upright">All round</button></div>
-        <div id="poseUp"><p class="note" id="poseNote">The hand grows around a central axis from a flat cut base. It is tilted so its centre of mass sits right above the pour hole in the middle of the base: a metal rod goes into that hole and the piece balances upright on it, over a wooden pedestal. It is fired lying on its side.</p><h3 style="margin-top:14px">Character</h3><div class="seg wrap" id="habit"><button data-v="auto">By seed</button><button data-v="candelabra">Candelabra</button><button data-v="crown">Crown</button><button data-v="knuckled">Knuckled</button><button data-v="reaching">Reaching arm</button><button data-v="pagoda">Pagoda</button><button data-v="slender">Slender</button><button data-v="gnarled">Gnarled</button><button data-v="off">Plain</button></div><p class="note">By seed: each seed grows as a Candelabra, a Pagoda or a Gnarled hand (your three favourites); the others can be chosen here. The characters, like real ginger hands: fingers rising close to the trunk (Candelabra), gathered at the top (Crown), short and plump (Knuckled), one long arm with smaller fingers balancing it (Reaching arm), wide tiers at the bottom (Pagoda), long and thin (Slender) or wandering and knobbly (Gnarled). Your sliders still shift it.</p><div id="sl-base"></div><div id="balMsg"></div><div id="rodMsgUp"></div></div>
-        <div id="poseLie"><p class="note">The hand lies flat and is shown raised on a metal rod. The pour hole is underneath, right below the centre of mass, and goes straight up, so the rod slides into it and the hand balances on it. It fires lying on its small flat pad.</p><div id="rodMsg"></div></div>
-        <h3>Abstraction</h3>
-        <div id="sl-abs"></div>
-        <p class="note">0% follows a real ginger hand. Higher values keep the same branching but swell and simplify the volumes: no waists, rounder ends, soft flowing joins, a sculpture that echoes ginger.</p>
+        <p class="note">New hand keeps your settings and grows another one: 60 hands are tried for each seed and the best composed is kept. The same seed always gives the same hand.</p>
+        <div id="oldBox" hidden><div class="warn">This hand was grown with the earlier generator. It opens exactly as you saved it. Skin, clay, mold and export still work.</div><button class="btn primary" id="regrow">Grow a new hand with the new generator</button></div>
+        <div class="v2">
+        <h3>How it holds itself</h3>
+        <div class="chips" id="habit"></div>
+        <p class="note" id="habitNote"></p>
         <h3>Starting points</h3>
         <div class="chips" id="presets"></div>
-        <h3>Branching</h3>
-        <div id="sl-branch"></div>
-        <h3>Fingers <small>fired millimetres</small></h3>
-        <div id="sl-finger"></div>
         <h3>Size <small id="sizeNote"></small></h3>
         <div id="sl-size"></div>
-        <div class="row"><label for="fitLen">Fit length to</label><span class="num"><input id="fitLen" type="number" min="60" max="600" step="5"> <button class="btn" id="fitGo">Fit</button></span><output>mm</output></div>
-        <p class="note">Fit scales the whole hand so its longest side is this many fired millimetres. Skin details keep their own size. Maximum 600 mm.</p>
-        <h3>Finger ends</h3>
-        <div id="sl-ends"></div>
-        <p class="note">Shoot scars are the round, ringed scars where a leafy stem grew. Cut ends are broken or cut faces. Buds are pointed, scaly young shoots. The base of the hand is always a cut end.</p>
+        <h3>Fingers <small id="fingerNote"></small></h3>
+        <div id="sl-branch"></div>
+        <h3>Volumes</h3>
+        <div id="sl-finger"></div>
+        <h3>Central body</h3>
+        <div id="sl-base"></div>
+        </div>
+        <div id="balMsg"></div>
+        <div id="rodMsgUp"></div>
+      </section>
+
       </section>
 
       <section class="pane" id="pane-skin" hidden>
         <h3>Skin presets</h3>
         <div class="chips" id="skinPresets"></div>
-        <p class="note">The surface is perfectly smooth by default. Add texture here only if you want a hint of skin. Every skin size is in fired millimetres, so a texture keeps its scale when you resize the hand. Fine details show in full once the preview settles.</p>
+        <p class="note">Sizes are fired millimetres, so the skin keeps its scale when you resize the hand. Nothing here can catch in the mold: relief that would lock is filled just enough. Fine details appear once the preview settles.</p>
         <h3>Node rings <small>scale-leaf scars</small></h3>
         <div id="sl-rings"></div>
         <h3>Wrinkles &amp; lumps</h3>
         <div id="sl-wrinkle"></div>
-        <label class="check"><input type="checkbox" id="safeSkin"> Mold-safe skin: every ring, crease and dot is flattened just enough, only where it would catch in the mold</label>
-        <h3>Scars &amp; eyes</h3>
+        <label class="check" id="safeRow"><input type="checkbox" id="safeSkin"> Mold-safe skin</label>
+        <h3>Broken ends</h3>
         <div id="sl-scar"></div>
+      </section>
+
+      <section class="pane" id="pane-hand" hidden>
+        <h3>Work by hand</h3>
+        <div class="seg wrap" id="tool"><button data-v="pick">Pick a finger</button><button data-v="swell">Swell</button><button data-v="press">Press in</button><button data-v="bud">Add a bud</button></div>
+        <p class="note" id="toolNote"></p>
+        <div id="fingerBox"></div>
+        <div id="markBox" hidden><div class="row"><label for="mSize">Size</label><input type="range" id="mSize" min="4" max="34" step="1" value="14"><output id="mSizeO">14 mm</output></div><div class="row"><label for="mAmt">Strength</label><input type="range" id="mAmt" min="0.5" max="8" step="0.5" value="3"><output id="mAmtO">3 mm</output></div></div>
+        <div class="btns" style="margin-top:8px"><button class="btn" id="markUndo">Take back last mark</button><button class="btn" id="handClear">Clear all hand work</button></div>
+        <p class="note" id="handCount"></p>
       </section>
 
       <section class="pane" id="pane-cast" hidden>
@@ -161,11 +172,11 @@ th{font-weight:600;color:var(--mute)}
         <div class="grp">Finish</div>
         <div class="seg" id="finish"><button data-v="biscuit">Biscuit (unglazed)</button><button data-v="glazed">Clear glaze</button></div>
         <p class="note">Shrinkage values are typical figures, not your clay's. <span class="guess">Check your supplier's data sheet or a test bar</span>. The print is scaled up so the fired piece comes out at the size you set.</p>
-        <h3>Separate fingers</h3>
+        <div id="detachBox"><h3>Separate fingers</h3>
         <div class="seg" id="detach"><button data-v="auto">Auto</button><button data-v="manual">Choose</button><button data-v="none">One piece</button></div>
         <p class="note" id="detachNote"></p>
         <div class="pieces" id="pieceList"></div>
-        <div id="sl-join"></div>
+        <div id="sl-join"></div></div>
         <h3>Pour hole &amp; spare</h3>
         <div id="pourBox"><div class="seg" id="pour"><button data-v="under">Underside, for a display rod</button><button data-v="cut">In the cut end</button></div>
         <p class="note" id="pourNote"></p></div>
@@ -177,29 +188,24 @@ th{font-weight:600;color:var(--mute)}
       </section>
 
       <section class="pane" id="pane-mold" hidden>
-        <h3>Mold parts per piece</h3>
-        <div class="seg" id="moldMax"><button data-v="2">Up to 2</button><button data-v="3">Up to 3</button><button data-v="4">Up to 4</button></div>
-        <p class="note">Each piece gets its own plaster mold. The parts are pulled straight out across the pour spare, so every part holds a slice of the spare. The app turns each mold to the directions that free the most skin, uses a third part only where two would lock, and casts a finger separately (Casting tab, Auto) where even three would lock.</p>
-        <h3>Parting</h3>
-        <div class="seg" id="parting"><button data-v="flat">Straight cut</button><button data-v="free">Free</button></div>
-        <p class="note">Straight cut: the body mold is cut along one flat plane, the plane of the hand, so the mold maker makes two simple halves. The fingers then grow in that plane and cut ends stay plain, so nothing catches. Works with the Flat hand pose. Free: the app picks the directions that release the most and may use curved parting lines.</p>
+        <div class="v2"><h3>Parting line</h3>
+        <div class="seg" id="parting"><button data-v="free">Follows the fingers</button><button data-v="flat">Straight cut</button></div>
+        <p class="note">Always two plaster halves, pulled straight apart, front and back. Follows the fingers: fingers can come forward or go back, and the parting line runs gently along their middle. Bed the print in clay up to that line, as you would for a real ginger. Straight cut: every finger stays in one plane, so the line is flat: the simplest mold to make, with less depth.</p></div>
         <div style="overflow-x:auto"><table id="moldTable"><thead><tr><th>Piece</th><th>Parts</th><th>Locked</th><th>No draft</th><th>Spare Ø</th></tr></thead><tbody></tbody></table></div>
         <div id="moldMsg"></div>
         <div id="sl-mold"></div>
         <h3>Plaster</h3>
         <div class="kv" id="plaster"><span>Open the Mold view to estimate</span><span></span></div>
         <p class="note">Mixed at 100 plaster to 70 water by weight, plus 10% for waste. <span class="guess">Estimate</span></p>
-        <h3>Joining fingers</h3>
-        <p class="note">Cast the body and every finger. At leather-hard, score both flat faces, add slip and press together. The finger's pour hole sits on the joint, so pierce a small vent through the body's seat first. Then the hollow finger can breathe in the kiln. The faces are numbered in the mold-lines picture.</p>
       </section>
 
       <section class="pane" id="pane-series" hidden>
         <h3>Series from <small id="serBase"></small></h3>
-        <p class="note">Each variation has a code. The code plus the original's settings always rebuild the same hand.</p>
+        <p class="note">Each variation has a code. The code plus the original's settings always rebuild the same hand. Hand work stays with the original.</p>
         <div class="grp">How different</div>
         <div class="seg" id="serStrength"><button data-v="subtle">Subtle</button><button data-v="medium">Medium</button><button data-v="bold">Bold</button></div>
         <div class="grp">What can change</div>
-        <div class="chips" id="serVary"><button class="chip" data-v="structure">Branching</button><button class="chip" data-v="proportions">Proportions</button><button class="chip" data-v="skin">Skin</button></div>
+        <div class="chips" id="serVary"><button class="chip" data-v="structure">Gesture</button><button class="chip" data-v="proportions">Proportions</button><button class="chip" data-v="skin">Skin</button></div>
         <div class="btns" style="margin-top:10px"><button class="btn primary" id="serGo">New series of 6</button><span class="num"><label for="serNum" class="note" style="margin:0">Series no.</label><input id="serNum" type="number" min="1" max="99999"></span><button class="btn" id="serRedo">Rebuild</button></div>
         <div id="serGrid" class="sgrid"></div>
         <h3>Library</h3>
@@ -238,6 +244,7 @@ th{font-weight:600;color:var(--mute)}
       </div>
       <div class="dims" id="dims"></div>
     </div>
+    <div class="modes" id="back" style="position:absolute;right:14px;bottom:14px"><button data-v="photo">Photo backdrop</button><button data-v="dark">Dark</button></div>
     <div id="tags"></div>
     <div class="legend" id="legend" hidden></div>
     <div class="busy" id="busy" hidden>Building…</div>
@@ -1460,6 +1467,328 @@ function vary(parent, opt) {
 return { HABITS, habitOf, setSegK: k => { SEGK = k; }, buildUnits, blame, planMold, classifyParts, DEFAULTS, SKIN_KEYS, NS, rng, skeleton, model, unitField, unitBox, spareOf, polygonize, analyze, partingLines, owners, lockedByLobe, moldBlocks, volume, bounds, checkClosed, stl, planPieces, bestPull, perpPulls, frameFor, vary, axisAt };
 })();
 
+// ===== Rhizoma, second generator (P.eng = 2): hands composed like a sculpture, skin like a real ginger =====
+// Limbs are drawn with club, pear, finger and bulb silhouettes, several hands are grown per seed and the best composed one is kept.
+// The solid is then closed along the pull of the mold: whatever lies behind an overhang is filled up to the parting surface,
+// so two halves always come away. The first generator (core.js) stays for designs saved before 2026-12-23.
+(RZ => {
+const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t;
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const { rng, axisAt } = RZ, old = { buildUnits: RZ.buildUnits, planPieces: RZ.planPieces, vary: RZ.vary };
+function hash(a, b, c) { let h = Math.imul(a | 0, 374761393) ^ Math.imul(b | 0, 668265263) ^ Math.imul(c | 0, 1274126177); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vnoise(x, y, z, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi, q = t => t * t * t * (t * (t * 6 - 15) + 10), u = q(xf), v = q(yf), w = q(zf), X = xi + s * 131;
+  const a = lerp(lerp(hash(X, yi, zi), hash(X + 1, yi, zi), u), lerp(hash(X, yi + 1, zi), hash(X + 1, yi + 1, zi), u), v), b = lerp(lerp(hash(X, yi, zi + 1), hash(X + 1, yi, zi + 1), u), lerp(hash(X, yi + 1, zi + 1), hash(X + 1, yi + 1, zi + 1), u), v);
+  return lerp(a, b, w) * 2 - 1;
+}
+const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * h * k / 6; }, smax = (a, b, k) => -smin(-a, -b, k), G = x => Math.exp(-x * x);
+
+const DEFAULTS2 = {
+  eng: 2, height: 240, spareD: 18, habit: 'auto', lobes: 7, girth: 1, contrast: 0.6, pinch: 0.6, sky: 0.7, gesture: 0.6, lean: 0.75, thick: 0.8, open: 6, nubs: 0.55, trunkVar: 0.7, blend: 7, cutEnds: 0.3,
+  parting: 'free', moldMax: 2, detach: 'none', edits: {}, marks: [],
+  ringSp: 15, ringDepth: 0.65, ringW: 1.5, ringTilt: 0.5, ringRag: 0.5, scallop: 0.6, wrinkle: 0.2, lumps: 1.3, dots: 0.5, scarDepth: 1.3,
+};
+
+// ---------- silhouettes: radius along a limb, as shares of its widest radius ----------
+const TRUNKS = {
+  torso: [[0, .62], [.1, .6], [.2, .46], [.38, .86], [.52, .56], [.72, 1], [.87, .66], [1, .7]],
+  pear: [[0, .55], [.18, .7], [.38, 1], [.6, .74], [.78, .56], [.9, .72], [1, .62]],
+  wedge: [[0, .5], [.16, .56], [.4, .78], [.66, 1], [.84, .84], [1, .72]],
+  stem: [[0, .68], [.16, .6], [.34, .48], [.55, .6], [.76, 1], [.9, .84], [1, .66]],
+  hourglass: [[0, .7], [.2, .92], [.42, .52], [.62, .76], [.78, 1], [.9, .72], [1, .7]],
+  knuckles: [[0, .6], [.13, .84], [.25, .54], [.41, 1], [.55, .6], [.7, .92], [.83, .58], [.94, .78], [1, .7]],
+};
+const LIMBS = {
+  club: [[0, .62], [.24, .52], [.5, .74], [.78, 1], [.93, .95], [1, .84]],
+  pear: [[0, .58], [.3, .46], [.55, .72], [.82, 1], [1, .8]],
+  finger: [[0, .9], [.25, .72], [.5, .94], [.75, .86], [.92, 1], [1, .82]],
+  bulb: [[0, .74], [.24, .66], [.6, 1], [1, .7]],
+  horn: [[0, 1], [.3, .86], [.65, .72], [1, .42]],
+  knuckle: [[0, .74], [.22, .62], [.42, .98], [.58, .66], [.82, 1], [1, .76]],
+};
+function curve(K, t) { // smooth through the knots
+  let i = 0; while (i < K.length - 2 && t > K[i + 1][0]) i++; const a = K[Math.max(0, i - 1)], b = K[i], c = K[i + 1], d = K[Math.min(K.length - 1, i + 2)], h = c[0] - b[0], u = clamp((t - b[0]) / h, 0, 1), m0 = (c[1] - a[1]) / (c[0] - a[0]) * h, m1 = (d[1] - b[1]) / (d[0] - b[0]) * h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * c[1] + (u3 - u2) * m1;
+}
+// how a hand holds itself. Limbs: [where on the trunk, side (1 = lead side), start angle, end angle, length / H, width, shape]; angles from straight up
+const HABITS2 = {
+  candelabra: { label: 'Candelabra', trunk: ['wedge', 'knuckles', 'pear'], limbs: [[.2, 1, 66, 6, .56, 1.05, 'club'], [.36, -1, 60, 6, .46, 1.12, 'club'], [.66, 1, 48, 16, .27, .86, 'pear'], [.76, -1, 40, 14, .22, .78, 'bulb']] },
+  pagoda: { label: 'Pagoda', trunk: ['knuckles', 'hourglass', 'wedge'], limbs: [[.2, 1, 76, 44, .38, 1.12, 'pear'], [.36, -1, 72, 36, .33, 1.05, 'bulb'], [.54, 1, 66, 30, .29, .95, 'club'], [.7, -1, 58, 24, .25, .86, 'pear'], [.85, 1, 46, 18, .2, .74, 'bulb']] },
+  gnarled: { label: 'Gnarled', trunk: ['knuckles', 'hourglass', 'torso'], limbs: [[.18, -1, 80, 50, .3, 1.08, 'knuckle'], [.4, 1, 62, 30, .4, 1.25, 'knuckle'], [.6, -1, 54, 20, .34, 1, 'finger'], [.82, 1, 44, 64, .22, .9, 'bulb']] },
+  figure: { label: 'Figure', trunk: ['torso', 'hourglass'], limbs: [[.7, 1, 50, 14, .42, 1.08, 'club'], [.7, -1, 92, 164, .42, 1.08, 'pear'], [.32, 1, 74, 54, .24, .84, 'bulb']] },
+  dancer: { label: 'Dancer', trunk: ['wedge', 'torso', 'stem'], limbs: [[.13, -1, 62, -4, .58, 1, 'knuckle'], [.5, 1, 34, 12, .48, 1.22, 'club'], [.84, -1, 46, 76, .2, .8, 'bulb']] },
+  crown: { label: 'Crown', trunk: ['stem', 'wedge'], limbs: [[.58, 1, 58, 26, .38, 1.05, 'club'], [.5, -1, 62, 20, .42, 1.12, 'club'], [.8, 1, 34, 14, .27, .86, 'pear'], [.84, -1, 34, 24, .22, .8, 'finger']] },
+  embrace: { label: 'Embrace', trunk: ['torso', 'pear', 'stem'], limbs: [[.66, 1, 52, -78, .6, .82, 'finger'], [.52, -1, 82, 156, .4, 1.1, 'pear'], [.26, 1, 76, 50, .24, .84, 'bulb']] },
+  reaching: { label: 'Reaching arm', trunk: ['wedge', 'hourglass'], limbs: [[.3, 1, 56, 10, .7, 1.2, 'knuckle'], [.48, -1, 72, 40, .28, .98, 'pear'], [.76, -1, 50, 20, .22, .82, 'bulb']] },
+};
+const autoHabit = seed => { const k = Object.keys(HABITS2); return k[Math.floor(hash(seed | 0, 77, 5) * k.length)]; };
+const N2 = 25, WHY = { edge: 0, clash: 0 };
+
+function limb(o) { // start, a0, a1 (radians from up), L, R, shape, lean, wob, ph, dep
+  const pts = [], rad = [], n = N2 - 1, ds = o.L / n; let [x, y, z] = o.start;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n; pts.push([x, y, z]); rad.push(Math.max(2, o.R * curve(o.K, t)));
+    const a = o.a0 + (o.a1 - o.a0) * sstep(-0.15, 1.05, t) + o.wob * Math.sin(t * 5.2 + o.ph) * (0.35 + 0.65 * t), le = o.lean * (1 - 0.75 * t);
+    x += Math.sin(a) * Math.cos(le) * ds; z += Math.cos(a) * Math.cos(le) * ds; y += Math.sin(le) * ds;
+  }
+  return { ...o, pts, rad, kids: [] };
+}
+function settle(l, H) { // tangents, section frames, arc length, front-to-back radius
+  const n = l.pts.length; l.tan = []; l.N = []; l.B = []; l.s = [0]; l.rb = [];
+  for (let i = 0; i < n; i++) {
+    const a = l.pts[Math.max(0, i - 1)], b = l.pts[Math.min(n - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = Math.hypot(...d) || 1, T = d.map(v => v / q); let N = [T[2], 0, -T[0]]; const w = Math.hypot(N[0], N[2]); N = w > 0.05 ? [N[0] / w, 0, N[2] / w] : [1, 0, 0];
+    l.tan.push(T); l.N.push(N); l.B.push([N[1] * T[2] - N[2] * T[1], N[2] * T[0] - N[0] * T[2], N[0] * T[1] - N[1] * T[0]]);
+    if (i) l.s.push(l.s[i - 1] + Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1], l.pts[i][2] - l.pts[i - 1][2]));
+    l.rb.push(l.nub ? l.rad[i] : Math.min(l.rad[i] * 1.05, lerp(l.rad[i], H * 0.072, 0.42)) * (l.trunk ? lerp(1.12, l.dep, sstep(0, 0.16, i / n)) : l.dep));
+  }
+  l.L = l.s[n - 1]; l.W = 2 * Math.max(...l.rad); return l;
+}
+// in the picture plane: does the free part of limb c keep clear of everything else?
+function clash(c, all, gap, host) {
+  let worst = 0;
+  for (const e of all) for (let i = 0; i < c.pts.length; i += 2) {
+    const t = i / (c.pts.length - 1), p = c.pts[i], r = c.rad[i], own = e === host || e.host === host && host && !e.trunk; if (e === host && t < (c.gen > 1 ? 0.5 : 0.36)) continue;
+    for (let j = 0; j < e.pts.length; j += 2) { const q = e.pts[j], d = Math.hypot(p[0] - q[0], p[2] - q[2]); if (e !== host && own && t < 0.45 && j / (e.pts.length - 1) < 0.45) continue; const over = e === host ? r * lerp(0.1, 0.95, sstep(0.36, 0.95, t)) + e.rad[j] + gap * sstep(0.4, 0.7, t) * (c.gen > 1 ? 0.3 : 1) - d : r + e.rad[j] + gap - d; if (over > worst) { worst = over; if (worst > 60) return worst; } }
+  }
+  return worst;
+}
+function compose(p, attempt, draft) {
+  const R = rng(p.seed * 7 + 3 + attempt * 104729), key = HABITS2[p.habit] ? p.habit : autoHabit(p.seed), hb = HABITS2[key], H = p.height, S = H / 240, v = (a, b) => a + (b - a) * R(), pm = a => a * (R() * 2 - 1);
+  const flip = R() < 0.5 ? -1 : 1, flat = p.parting === 'flat', leanMax = flat ? 0 : p.lean * 0.95, tv = p.trunkVar, all = [];
+  const mould = (K, amt, j) => K.map(([t, r]) => [t, clamp(lerp(0.78, r, amt) * (1 + pm(j)), 0.36, 1.2)]);
+  // the trunk: nearly straight where the rod goes, freer above
+  const tk = hb.trunk[Math.floor(R() * hb.trunk.length)], Ht = H * v(0.8, 0.95), want = Math.max(1, Math.round(p.lobes)), few = Math.pow(8 / Math.max(8, want), 0.45), RT = H * 0.128 * Math.sqrt(few) * Math.pow(p.girth, 0.9) * v(0.92, 1.08) * (hb.trunkM || 1), Kt = mould(TRUNKS[tk], 0.45 + 0.8 * tv, 0.09); Kt[0][1] = clamp(Kt[0][1], 0.56, 0.76); Kt[1][1] = Math.max(Kt[1][1], 0.56);
+  const pts = [], rad = [], n = N2 * 2, ph = R() * TAU, wv = v(5, 8.5), amp = H * 0.085 * p.gesture * (0.6 + 0.7 * R()), turn = pm(0.55) * p.gesture;
+  { let x = 0, z = 0; const y0 = pm(0.5) * leanMax; for (let i = 0; i <= n; i++) { const t = i / n, r = Math.max(9, RT * curve(Kt, t)), zz = t * Ht; const room = zz < p.rodIn + 12 ? Math.max(0, r - 10) : r * 1.2; x = clamp(amp * Math.sin(t * wv + ph) - amp * Math.sin(ph) * (1 - t), -room, room) * sstep(0, 0.12, t); const up = Math.max(0, zz - p.rodIn - 6); pts.push([x + up * up / H * turn * 1.6, up * up / H * y0 * 1.2, zz]); rad.push(r); } }
+  // the cap below z = 0 is cut flat for the pour hole
+  const trunk = { pts, rad, trunk: true, dep: p.thick * v(0.95, 1.12), kids: [], K: Kt, side: 0, end: R() < 0.5 ? 'scar' : 'round', gen: 0 }; { const d = rad[0] * 0.3; for (const q of pts) q[2] += d; } all.push(trunk);
+  const at = (l, t) => { const f = clamp(t, 0, 1) * (l.pts.length - 1), i = Math.min(l.pts.length - 2, Math.floor(f)), u = f - i, a = l.pts[i], b = l.pts[i + 1]; return { p: [0, 1, 2].map(k => lerp(a[k], b[k], u)), r: lerp(l.rad[i], l.rad[i + 1], u), a: Math.atan2(b[0] - a[0], b[2] - a[2]) }; };
+  const skyA = a => { const s = Math.sign(a) || 1, m = Math.abs(a); return s * (m > 95 * DEG ? lerp(m, 40 * DEG, clamp(p.sky * 1.3 - 0.75, 0, 1) * 0.8) : m * lerp(1.35, 0.75, p.sky)); };
+  const add = (host, u, side, a0, a1, L, w, shape, gen, tries) => {
+    for (let k = 0; k < tries; k++) {
+      const h = at(host, clamp(u + (k ? pm(0.1 + 0.015 * k) : 0), 0.1, 0.96)), f = 1 - 0.06 * k, Rm = Math.min(H * 0.099 * w * p.girth * few * (1 + pm(0.12) * p.contrast * 1.6) * (1 - 0.035 * k), gen > 1 ? h.r * 1.05 : 1e9), K = mould(LIMBS[shape], 0.35 + 1.05 * p.pinch, 0.07);
+      const l = limb({ start: [h.p[0] + Math.sin(side * 90 * DEG + (gen > 1 ? h.a : 0)) * h.r * 0.25, h.p[1], h.p[2]], a0: side * a0 * DEG * (1 + pm(0.12)), a1: skyA(side * a1 * DEG + pm(0.22) * p.gesture), L: L * H * f * (1 + pm(0.16)) * (gen > 1 ? 1 : Math.sqrt(few)) + h.r * (gen > 1 ? 1.15 : 0.6), R: Rm, K, lean: pm(1) * leanMax * (k ? 1 : 1), wob: pm(0.3) * p.gesture, ph: R() * TAU, dep: p.thick * v(0.95, 1.3), shape, side, gen, host });
+      let low = 1e9, wide = 0; l.pts.forEach((q, i) => { if (i > 5) low = Math.min(low, q[2] - l.rad[i]); wide = Math.max(wide, Math.abs(q[0]) + l.rad[i]); }); if (low < 0.05 * H || wide > 0.52 * H) { WHY.edge++; continue; }
+      if (clash(l, all, p.open * S * few * (gen > 1 ? 0.6 : 1), host) > 0) { WHY.clash++; continue; }
+      l.end = R() < p.cutEnds ? 'scar' : 'round'; all.push(l); host.kids.push(l); return l;
+    }
+    return null;
+  };
+  const plan = hb.limbs.slice(), first = plan.slice(0, Math.max(1, want - 1)); let made = 0;
+  for (const [u, s, a0, a1, L, w, shape] of first) { const c = 1 + (p.contrast - 0.5) * pm(0.5), sh = R() < 0.72 ? shape : Object.keys(LIMBS)[Math.floor(R() * 6)]; if (add(trunk, clamp(u + pm(0.06), 0.12, 0.92), s * flip, a0 + pm(9), a1 + pm(12), L * lerp(1, c, 0.6), w * c, sh, 1, 12)) made++; }
+  // smaller fingers grow from the trunk and the limbs, mostly up and outwards
+  for (let k = 0; made < want - 1 && k < 60 + want * 8; k++) {
+    const hosts = all.filter(l => l.gen < (want > 12 ? 3 : 2) && l.kids.length < (want > 12 ? 6 : 4)), w = hosts.map(l => l.trunk ? 1.2 : 1.1 / (1 + l.kids.length)); let r = R() * w.reduce((a, b) => a + b, 0), h = hosts[0]; for (let i = 0; i < hosts.length; i++) { r -= w[i]; if (r <= 0) { h = hosts[i]; break; } }
+    const u = h.trunk ? v(0.25, 0.95) : v(0.42, 0.9), a = at(h, u).a / DEG; let m = 0; for (const l of all) l.pts.forEach((q, i) => m += q[0] * l.rad[i] * l.rad[i]); const side = R() < 0.65 ? (m > 0 ? -1 : 1) : R() < 0.5 ? 1 : -1, abs = h.trunk ? 0 : a, a0 = side * (abs + side * v(36, 68));
+    if (add(h, u, side, a0, lerp(a0, 12, 0.35 + 0.5 * p.sky), v(0.09, 0.2) * few, v(0.6, 0.92), ['bulb', 'pear', 'finger', 'club', 'horn'][Math.floor(R() * 5)], h.gen + 1, 4)) made++;
+  }
+  const got = made + 1;
+  { let top = 0; for (const l of all) l.pts.forEach((q, i) => top = Math.max(top, q[2] + l.rad[i])); const f = H / top; for (const l of all) { l.pts = l.pts.map(q => q.map(v => v * f)); l.rad = l.rad.map(r => r * f); } } // the height asked for, whatever grew
+  // shoulders: broad rounded swellings on alternate sides, so the two edges of a body never mirror each other
+  const nS = Math.round(4 * Math.min(1, p.trunkVar * 1.5) + (got - 1) * 1.3 * p.trunkVar); let sd0 = R() < 0.5 ? 1 : -1;
+  for (let k = 0; k < nS; k++) { const h = k < 4 ? trunk : all[1 + (k - 4) % Math.max(1, got - 1)] || trunk, t = h.trunk ? clamp((k + 0.35 + 0.5 * R()) / 4.2, 0.1, 0.94) : v(0.4, 0.92), a = at(h, t), sd = h.trunk ? (sd0 = -sd0) : R() < 0.5 ? 1 : -1, ta = h.trunk ? 0 : a.a, dir = ta + sd * v(42, 88) * DEG, r = a.r * v(0.55, 0.85), L = a.r * v(0.65, 1.1), b = { pts: [], rad: [], bump: true, dep: h.dep, host: h, kids: [], gen: 9, end: 'round', side: sd };
+    for (let i = 0; i < 7; i++) { const u = i / 6; b.pts.push([a.p[0] + Math.sin(dir) * L * u, a.p[1] + pm(0.02), a.p[2] + Math.cos(dir) * L * u]); b.rad.push(r * lerp(1.05, 0.72, u * u)); }
+    if (b.pts[6][2] - b.rad[6] < 0.04 * H || clash({ pts: b.pts, rad: b.rad }, all.filter(e => e !== h && e.host !== h && h.host !== e), p.open * S * 0.7, null) > 0) continue; all.push(b); }
+  // finger edits by hand
+  all.forEach((l, i) => l.id = i);
+  // nubs: little horns where a side shoot stopped, mostly on the outline and near the ends
+  const nN = draft ? 0 : Math.round(p.nubs * (6 + all.length * 2.2));
+  for (let k = 0, g = 0; g < nN && k < nN * 6; k++) {
+    const h = all[R() < 0.3 ? 0 : Math.floor(R() * got) % got], t = h.trunk ? v(0.1, 1) : v(0.4, 1), a = at(h, t), face = R() < 0.1, sd = R() < 0.5 ? 1 : -1, r = Math.min(a.r * 0.34, S * v(3.2, 6.4)), out = a.r * (face ? h.dep * 0.85 : 0.92), ta = h.trunk ? 0 : a.a, dir = ta + sd * v(48, 100) * DEG, d = face ? [Math.sin(ta + pm(1)) * 0.55, sd * 0.85, Math.cos(ta) * 0.5] : [Math.sin(dir), pm(0.35), Math.cos(dir)];
+    const q0 = face ? [a.p[0] + pm(0.4) * a.r, a.p[1] + sd * out * 0.86, a.p[2]] : [a.p[0] + Math.cos(ta) * sd * out * 0.72, a.p[1], a.p[2] - Math.sin(ta) * sd * out * 0.72], L = (face ? 0 : out * 0.28) + r * v(0.6, 1.4);
+    if (all.some(e => e.nub && Math.hypot(e.pts[0][0] - q0[0], e.pts[0][1] - q0[1], e.pts[0][2] - q0[2]) < 15 * S) || q0[2] < 14 * S) continue;
+    const nb = { pts: [], rad: [], nub: true, dep: 1, kids: [], host: h, gen: 9, end: 'round', side: sd }; for (let i = 0; i < 6; i++) { const u = i / 5; nb.pts.push([q0[0] + d[0] * L * u, q0[1] + d[1] * L * u, q0[2] + (d[2] + 0.35 * u) * L * u]); nb.rad.push(r * lerp(1.7, 0.72, Math.pow(u, 0.8))); }
+    all.push(nb); g++;
+  }
+  all.forEach((l, i) => l.id = i);
+  return { p, key, all, trunk, got, want, H, S, tk, RT };
+}
+function edit(C, p) { // what the user changed on single fingers: longer, thicker, turned, brought forward, taken off
+  const E = p.edits || {}, gone = new Set(); if (!Object.keys(E).length) return C;
+  const move = (l, f) => { l.pts = l.pts.map(f); for (const k of C.all) if (k.host === l) move(k, f); };
+  for (const l of C.all) { const e = E[l.id]; if (gone.has(l.host)) { gone.add(l); continue; } if (!e || l.nub || l.bump) continue; if (e.off && !l.trunk) { gone.add(l); continue; }
+    if (e.girth) for (const b of C.all) if (b === l || b.host === l && (b.bump || b.nub)) b.rad = b.rad.map(r => r * e.girth); if (l.trunk) continue; const o = l.pts[0].slice(), a = (e.turn || 0) * DEG, c = Math.cos(a), s = Math.sin(a), k = e.len || 1, f = (e.lean || 0) * DEG;
+    move(l, q => { const x = (q[0] - o[0]) * k, y = (q[1] - o[1]) * k, z = (q[2] - o[2]) * k, X = x * c + z * s, Z = z * c - x * s, r = Math.hypot(X, Z); return [o[0] + X * Math.cos(f), o[1] + y + r * Math.sin(f), o[2] + Z * Math.cos(f)]; }); }
+  C.all = C.all.filter(l => !gone.has(l)); return C;
+}
+const vol = l => l.pts.map((q, i) => i ? l.rad[i] * l.rb[i] * (l.s[i] - l.s[i - 1]) : 0);
+function weigh(C) { let m = 0, c = [0, 0, 0]; for (const l of C.all) { if (!l.rb) settle(l, C.H); const w = vol(l); l.pts.forEach((q, i) => { m += w[i]; for (let k = 0; k < 3; k++) c[k] += q[k] * w[i]; }); } return c.map(v => v / m); }
+// put the mass over the rod: the hand is sheared a little and shifted, as long as the rod still runs inside the trunk
+function poise(C, p) {
+  C.all.forEach(l => settle(l, C.H)); const c = weigh(C), T = C.trunk, need = p.rodD / 2 + 5; let best = null;
+  const top = Math.min(p.rodIn + 6, T.pts[T.pts.length - 1][2]);
+  const tryAx = (ax, R) => { let b = null; for (let q = -30; q <= 30; q++) { const k = q * 0.006, sh = -(c[ax] + k * c[2]); let m = 1e9; T.pts.forEach((v, i) => { if (v[2] < top) m = Math.min(m, R[i] - need - Math.abs(v[ax] + k * v[2] + sh)); }); const foot = Math.abs(T.pts[0][ax] + sh), s = Math.abs(k) * 60 + Math.max(0, -m) * 5 + Math.max(0, foot - 4) * 2; if (!b || s < b.s) b = { s, k, sh, m, foot }; } return b; };
+  let X = tryAx(0, T.rad), Y = tryAx(1, T.rb);
+  // after hand work the rod may miss the body: above the rod the figure then sways the other way as a counterweight, and only what is left stays off balance
+  if (Object.keys(p.edits || {}).length) for (const [ax, R] of [[0, T.rad], [1, T.rb]]) {
+    let P0 = ax ? Y : X; if (P0.m >= 1) continue; const keep = C.all.map(l => l.pts), z0 = top * 0.6, span = Math.max(1, C.H - z0), sway = (z, b) => b * Math.max(0, (z - z0) / span) ** 1.6; let bb = 0;
+    for (let q = -10; q <= 10; q++) { const b = q * 0.03 * C.H; C.all.forEach((l, i) => { l.pts = keep[i].map(v => { const w = [...v]; w[ax] += sway(v[2], b); return w; }); }); const cc = weigh(C)[ax];
+      for (let k = -0.15; k <= 0.151; k += 0.03) for (let d = -24; d <= 24; d += 2) { const sh = -(cc + k * c[2]) + d; let m = 1e9; T.pts.forEach((v, i) => { if (v[2] < top) m = Math.min(m, R[i] - need - Math.abs(v[ax] + k * v[2] + sh)); }); const foot = Math.abs(T.pts[0][ax] + sh), s = Math.abs(k) * 40 + Math.abs(b) / C.H * 30 + Math.abs(d) * 1.5 + Math.max(0, 1.5 - m) * 6 + Math.max(0, foot - 4) * 3; if (P0.s2 === undefined || s < P0.s2) { P0 = { s2: s, k, sh, m, foot }; bb = b; } } }
+    C.all.forEach((l, i) => { l.pts = keep[i].map(v => { const w = [...v]; w[ax] += sway(v[2], bb); return w; }); }); if (ax) Y = P0; else X = P0; }
+  for (const l of C.all) { l.pts = l.pts.map(q => [q[0] + X.k * q[2] + X.sh, q[1] + Y.k * q[2] + Y.sh, q[2]]); settle(l, C.H); }
+  let tight = 1e9; T.pts.forEach((q, i) => { if (q[2] < top) { const a = Math.max(1, T.rad[i] - need), b = Math.max(1, T.rb[i] - need); tight = Math.min(tight, (1 - Math.hypot(q[0] / a, q[1] / b)) * Math.min(a, b)); } }); // both ways at once
+  C.poise = { m: Math.min(X.m, Y.m, tight), foot: Math.hypot(X.foot, Y.foot), k: Math.abs(X.k), com: weigh(C) }; return C;
+}
+// how well a hand is composed: open gaps, a clear outline, contrast between big and small, not a mirror image
+function judge(C) {
+  const H = C.H, g = H / 60, nx = 72, nz = 72, M = new Uint8Array(nx * nz); let x0 = 1e9, x1 = -1e9, top = 0, tt = 0;
+  for (const l of C.all) { l.pts.forEach((q, i) => { const r = l.rad[i], a = Math.floor((q[0] - r) / g) + 36, b = Math.ceil((q[0] + r) / g) + 36; x0 = Math.min(x0, q[0] - r); x1 = Math.max(x1, q[0] + r); top = Math.max(top, q[2] + r); if (l.trunk) tt = Math.max(tt, q[2] + r); for (let i2 = Math.max(0, a); i2 <= Math.min(nx - 1, b); i2++) for (let j = Math.max(0, Math.floor((q[2] - r) / g)); j <= Math.min(nz - 1, Math.ceil((q[2] + r) / g)); j++) if (Math.hypot((i2 - 36) * g - q[0], j * g - q[2]) < r) M[j * nx + i2] = 1; }); }
+  let A = 0, mir = 0, bays = 0; for (let j = 0; j < nz; j++) { let a = -1, b = -1; for (let i = 0; i < nx; i++) if (M[j * nx + i]) { A++; if (a < 0) a = i; b = i; if (72 - i < nx && M[j * nx + 72 - i]) mir++; } if (a >= 0) for (let i = a; i < b; i++) if (!M[j * nx + i]) bays++; }
+  const W = (x1 - x0), ar = W / top, fill = A * g * g / (W * top), bay = bays / A, sym = mir / A, sizes = C.all.filter(l => l.gen === 1).map(l => l.L * l.W).sort((a, b) => b - a), con = sizes.length > 1 ? sizes[0] / sizes[sizes.length - 1] : 2; C.look = { ar, fill, bay, sym, con, trunkH: tt / top, top, W };
+  const off = (v, a, b, k) => v < a ? (a - v) * k : v > b ? (v - b) * k : 0, q = C.poise;
+  // a finger that floats in front of another one would need a wall of clay between them
+  let wall = 0; for (const l of C.all) if (l.gen >= 1 && l.gen < 9) for (let i = 8; i < l.pts.length; i += 2) for (const e of C.all) if (e !== l && e.gen < 9) { let near = 1e9, gap = 0; for (let k = 0; k < e.pts.length; k += 2) { const d = Math.hypot(l.pts[i][0] - e.pts[k][0], l.pts[i][2] - e.pts[k][2]) - 0.75 * (l.rad[i] + e.rad[k]); if (d < near) { near = d; gap = Math.abs(l.pts[i][1] - e.pts[k][1]) - 0.8 * (l.rb[i] + e.rb[k]); } } if (near < 0 && gap > 0) wall += gap / H; const steep = gap - near; if (near >= 0 && near < 0.05 * H && steep > 0) wall += 0.25 * steep / H; }
+  return wall * 6 + 0.5 * sym - 0.7 * Math.min(bay, 0.4) - 0.06 * Math.min(con, 4) + off(ar, 0.5, 0.8, 14) + off(fill, 0.36, 0.56, 14) + off(bay, 0.14, 0.45, 12) + off(sym, 0, 0.72, 10) + off(con, 1.5, 3.5, 0.8) + off(tt / top, 0.68, 1, 60) + Math.max(0, C.want - C.got) * (C.want > 14 ? 0.12 : 0.6) + Math.max(0, 1.5 - q.m) * 6 + Math.max(0, q.foot - 3) * 1.5 + q.k * 5 + off(q.com[2] / top, 0, 0.6, 10);
+}
+// the drawn parting line: on the steep sides the halves meet anywhere within a band, so the picture shows the calm middle of it
+function calmLine(m, L) {
+  const P = m.positions, N = new Map(), add = (a, b) => { if (!N.has(a)) N.set(a, []); N.get(a).push(b); }; for (let i = 0; i < L.length; i += 2) { add(L[i], L[i + 1]); add(L[i + 1], L[i]); }
+  let Y = new Map(); for (const a of N.keys()) Y.set(a, P[3 * a + 1]);
+  for (let it = 0; it < 40; it++) { const Z = new Map(); for (const [a, n] of N) { let t = 0; for (const b of n) t += Y.get(b); Z.set(a, 0.4 * Y.get(a) + 0.6 * t / n.length); } Y = Z; }
+  const o = new Float32Array(L.length * 3); L.forEach((a, i) => { o[3 * i] = P[3 * a]; o[3 * i + 1] = Y.get(a); o[3 * i + 2] = P[3 * a + 2]; }); return o;
+}
+let KEPT = { k: '', v: null };
+const FORM = ['seed', 'height', 'habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'cutEnds', 'parting', 'rodIn', 'rodD', 'edits', 'spareD'];
+function hand(p0) {
+  const p = { ...RZ.DEFAULTS, ...DEFAULTS2, ...p0 }, key = JSON.stringify(FORM.map(k => p[k])); if (KEPT.k === key) return KEPT.v;
+  let best = null, at = 0; const bare0 = { ...p, edits: {} }, tries = p.lobes > 14 ? 36 : 60; for (let k = 0; k < tries; k++) { const C = poise(compose(p, k, true), bare0), s = judge(C); if (!best || s < best.s) { best = { s, C }; at = k; } }
+  let C = compose(p, at); C = poise(edit(C, p), p); judge(C); C.score = best.s; C.attempt = at;
+  // scale so the finished height is what was asked
+  KEPT = { k: key, v: C }; return C;
+}
+
+// ---------- the solid ----------
+function solid(p0) {
+  const p = { ...RZ.DEFAULTS, ...DEFAULTS2, ...p0 }, C = hand(p), S = C.S, B = 12, bin = new Map(), pad = 9, sd = (p.seed | 0) * 13 % 9973;
+  const segs = []; C.all.forEach((l, li) => { for (let i = 0; i < l.pts.length - 1; i++) segs.push([li, i]);
+    if (l.nub || l.bump) return; const R = rng(l.id * 77 + p.seed * 3 + 5), rings = []; let s = l.trunk ? 5 : l.host ? 6 : 3; const end = l.L + l.rad[l.rad.length - 1] * 0.85; while (s < end) { const near = 1 - 0.45 * sstep(0.62, 1, s / end); rings.push({ s, a: 0.45 + 0.75 * R(), t1: (R() - 0.5) * 2, ph: R() * TAU, w: 0.8 + 0.5 * R() }); s += p.ringSp * near * (0.55 + 0.95 * R()); } l.rings = rings; });
+  segs.forEach(([li, i], n) => { const l = C.all[li], a = l.pts[i], b = l.pts[i + 1], r = Math.max(l.rad[i], l.rad[i + 1]) + pad, lo = [0, 1, 2].map(k => Math.floor((Math.min(a[k], b[k]) - r) / B)), hi = [0, 1, 2].map(k => Math.floor((Math.max(a[k], b[k]) + r) / B)); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = ((x + 512) * 1024 + y + 512) * 1024 + z + 512; let e = bin.get(k); if (!e) bin.set(k, e = []); e.push(n); } });
+  const SLIT = 4.5, kb = p.blend * Math.min(1.3, S), I = { li: 0, s: 0, u: 0, v: 0, r: 1, best: 0, sec: 0, cap: 0 };
+  const bare = (x, y, z, info) => {
+    const l = bin.get(((Math.floor(x / B) + 512) * 1024 + Math.floor(y / B) + 512) * 1024 + Math.floor(z / B) + 512); if (!l) return B * 0.75;
+    let g1 = 1e9, g2 = 1e9, cur = -1, dd = 1e9, d = B * 0.75, ds = 0, du = 0, dv = 0, dr = 1, dc = 0; if (info) { I.best = 1e9; I.sec = 1e9; }
+    for (let e = 0; e <= l.length; e++) {
+      const g = e < l.length ? segs[l[e]] : null;
+      if (!g || g[0] !== cur) {
+        if (cur >= 0) { const L = C.all[cur]; if (L.end === 'scar') { const n = L.pts.length - 1, q = L.pts[n], T = L.tan[n], j1 = 0.55 * (hash(cur, sd, 3) - 0.5) * 2, NN = L.N[n], a = ((x - q[0]) * (T[0] + NN[0] * j1) + (y - q[1]) * T[1] + (z - q[2]) * (T[2] + NN[2] * j1)) / Math.sqrt(1 + j1 * j1) - L.rad[n] * 0.42; if (a > -9) { const rough = p.scarDepth * (0.9 * vnoise(x / 4.2, y / 4.2, z / 4.2, sd + cur) + 1.3 * vnoise(x / 11, y / 11, z / 11, sd + cur + 1)); dd = smax(dd, a + rough, 8); } }
+          if (!L.nub) { if (dd < g1) { g2 = g1; g1 = dd; } else if (dd < g2) g2 = dd; }
+          d = smin(d, dd, L.nub ? 4 : L.bump ? kb * 2 : kb); if (info) { if (dd < I.best) { if (!L.nub && !L.bump) I.sec = I.best; I.best = dd; I.li = cur; I.s = ds; I.u = du; I.v = dv; I.r = dr; I.cap = dc; } else if (dd < I.sec) I.sec = dd; } }
+        if (!g) break; cur = g[0]; dd = 1e9;
+      }
+      const L = C.all[g[0]], i = g[1], a = L.pts[i], b = L.pts[i + 1], X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], len = L.s[i + 1] - L.s[i], px = x - a[0], py = y - a[1], pz = z - a[2]; let u = (px * X + py * Y + pz * Z) / (len * len); const over = u < 0 ? u : u > 1 ? u - 1 : 0; u = u < 0 ? 0 : u > 1 ? 1 : u;
+      const vx = px - X * u, vy = py - Y * u, vz = pz - Z * u, r = L.rad[i] + (L.rad[i + 1] - L.rad[i]) * u, rb = L.rb[i] + (L.rb[i + 1] - L.rb[i]) * u, N = L.N[i], M = L.N[i + 1], n0 = N[0] + (M[0] - N[0]) * u, n2 = N[2] + (M[2] - N[2]) * u;
+      const vn = vx * n0 + vz * n2, vb2 = Math.max(0, vx * vx + vy * vy + vz * vz - vn * vn), vb = Math.sqrt(vb2), k0 = Math.sqrt(vn * vn / (r * r) + vb2 / (rb * rb)), k1 = Math.sqrt(vn * vn / (r * r * r * r) + vb2 / (rb * rb * rb * rb)) || 1e-9, q = k0 * (k0 - 1) / k1;
+      if (q < dd) { dd = q; if (info) { ds = L.s[i] + len * (u + over); du = vn / r; dv = (vy < 0 ? -vb : vb) / rb; dr = r; dc = over * len; } }
+    }
+    if (d > 0 && g1 + g2 < SLIT) d -= 1.6 * (SLIT - g1 - g2) * Math.min(1, d / 1.6); // a slit this narrow would be a plaster blade that snaps: it closes
+    return d;
+  };
+  const marks = (p.marks || []).map(m => { const l = C.all.find(q => q.id === m.l); if (!l) return null; const i = Math.min(m.i, l.pts.length - 1), a = l.pts[i], T = l.tan[i], N = l.N[i]; return { h: m.h, r: m.r || 12, p: [0, 1, 2].map(k => a[k] + N[k] * m.o[0] + (k === 1 ? 1 : 0) * m.o[1] + T[k] * m.o[2]) }; }).filter(Boolean); // each mark rides on its finger
+  const along = (L, x, y, z) => { // a swelling carries the rings of the body it sits on
+    let b = 1e18; for (let i = 0; i < L.pts.length - 1; i++) { const a = L.pts[i], q = L.pts[i + 1], X = q[0] - a[0], Y = q[1] - a[1], Z = q[2] - a[2], l2 = X * X + Y * Y + Z * Z; const u0 = ((x - a[0]) * X + (y - a[1]) * Y + (z - a[2]) * Z) / l2, u = clamp(u0, 0, 1), vx = x - a[0] - X * u, vy = y - a[1] - Y * u, vz = z - a[2] - Z * u, d = vx * vx + vy * vy + vz * vz; if (d < b) { b = d; const r = L.rad[i], n = vx * L.N[i][0] + vz * L.N[i][2]; const ov = u0 < 0 && i === 0 ? u0 : u0 > 1 && i === L.pts.length - 2 ? u0 - 1 : 0; I.s = L.s[i] + (L.s[i + 1] - L.s[i]) * (u + ov); I.u = n / r; I.v = vy / L.rb[i]; I.r = r; } }
+  };
+  const skin = (x, y, z) => { // relief to add, after bare(…, true)
+    let L = C.all[I.li]; if (L.bump) L = L.host; if (!L.nub) { along(L, x, y, z); I.li = L.id; } const fade = sstep(0.5, 6, I.sec - I.best); let h = p.lumps * (0.75 * vnoise(x / 21, y / 21, z / 21, sd + 2) + 0.4 * vnoise(x / 9.5, y / 9.5, z / 9.5, sd + 3));
+    if (L.nub) return h * 0.6;
+    const th = Math.atan2(I.v, I.u), c = Math.cos(th), s = Math.sin(th), a = I.s + 0.0;
+    if ((p.ringDepth > 0 || p.scallop > 0) && L.rings.length) {
+      const wob = p.ringTilt * (1.6 * vnoise(c * 1.3, s * 1.3, a / 26 + I.li * 7, sd + 5)) + p.ringRag * 0.55 * vnoise(x / 3.4, y / 3.4, z / 3.4, sd + 6); let ring = 0, lo = -1e9, hi = 1e9;
+      for (const g of L.rings) { if (g.s < a - 26 || g.s > a + 26) continue; const e = a + wob - g.s - p.ringTilt * I.r * 0.22 * g.t1 * Math.cos(th - g.ph), w = p.ringW * 0.62 * g.w; if (e >= 0) lo = Math.max(lo, -e); else hi = Math.min(hi, -e);
+        if (e > -4 * w && e < 5 * w) { const br = 1 - p.ringRag * 0.9 * sstep(0.1, 0.6, vnoise(c * 1.7 + g.s, s * 1.7, g.s * 0.31, sd + 7)); ring += g.a * br * (e < 0 ? G(e / (w * 1.25)) : G(e / (w * 0.72)) - 0.5 * G((e - 1.7 * w) / (0.95 * w))); } }
+      h += p.ringDepth * ring * fade; if (lo > -40 && hi < 40) { const u = -lo / (hi - lo), sp = hi - lo; h += p.scallop * fade * Math.min(1, sp / 9) * 0.85 * (Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), 0.8) - 0.5); }
+    }
+    if (p.wrinkle > 0) { const k = Math.max(5, Math.round(TAU * I.r / 3.6)), w = vnoise(th / TAU * k + 60, a / 15 + I.li * 5, 0.5, sd + 8); h -= p.wrinkle * fade * G(w / 0.24) * sstep(-0.2, 0.5, vnoise(x / 17, y / 17, z / 17, sd + 9)); }
+    if (p.dots > 0) { const q = 8.5, X = Math.floor(x / q), Y = Math.floor(y / q), Z = Math.floor(z / q); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const n = hash(X + i, Y + j + 91, (Z + k) * 7 + sd); if (n > 0.1) continue; const dx = x - (X + i + 0.2 + 6 * n) * q, dy = y - (Y + j + 0.15 + 7 * n) * q, dz = z - (Z + k + 0.8 - 6 * n) * q, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 30) { const d = Math.sqrt(d2), up = n < 0.03; h += p.dots * fade * (up ? 1.1 * G(d / 1.9) : -1.05 * G(d / 1.15) + 0.3 * G((d - 2.1) / 0.8)); } } }
+    return h;
+  };
+  const f = (x, y, z) => { let d = bare(x, y, z, true); if (d < 5 && d > -6) { d -= skin(x, y, z) * sstep(0, 5, z + 1); for (const m of marks) { const q = Math.hypot(x - m.p[0], y - m.p[1], z - m.p[2]) / m.r; if (q < 1) d -= m.h * (1 - q * q) ** 2; } } return smax(d, -z, 1.6); };
+  const own = (x, y, z) => { bare(x, y, z, true); let l = C.all[I.li]; while (l.nub || l.bump) l = l.host; return l.id; };
+  let foot = 1e9; { for (let a = 0; a < 16; a++) { let r = 2; while (r < 60 && bare(r * Math.cos(a / 16 * TAU), r * Math.sin(a / 16 * TAU), 0.5) < 0) r += 0.5; foot = Math.min(foot, r); } }
+  const Rs = clamp(Math.min(p.spareD / 2, foot - 3), 5, 40), spare = { P: [0, 0, 0], A: [0, 0, -1], R: Rs, H: p.spareLen * (1 - p.shrink / 100), faceR: foot, ridges: p.ridges === false ? null : [[1, 0, 0], [-1, 0, 0]] };
+  const mn = [1e9, 1e9, 0], mx = [-1e9, -1e9, -1e9]; for (const l of C.all) l.pts.forEach((q, i) => { const r = Math.max(l.rad[i], l.rb[i]) + 3; for (let k = 0; k < 3; k++) { if (k < 2) mn[k] = Math.min(mn[k], q[k] - r); mx[k] = Math.max(mx[k], q[k] + r); } }); for (const m of marks) if (m.h > 0) for (let k = 0; k < 3; k++) { if (k < 2) mn[k] = Math.min(mn[k], m.p[k] - m.h - 2); mx[k] = Math.max(mx[k], m.p[k] + m.h + 2); }
+  return { p, C, f, bare, own, spare, box: { mn, mx }, foot };
+}
+// the parting surface y = m(x, z): it follows the middle of every limb and is calm in between. Flat when the hand is flat
+function sheetOf(Q, step = 4) {
+  const { C, box, p } = Q, x0 = box.mn[0] - 12, z0 = -60, nx = Math.ceil((box.mx[0] + 24 - x0) / step) + 1, nz = Math.ceil((box.mx[2] + 24 - z0) / step) + 1; let M = new Float32Array(nx * nz); const flat = p.parting === 'flat';
+  if (!flat) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * step, z = z0 + j * step; let w = 1e-6, s = 0; for (const l of C.all) { if (l.nub || l.bump) continue; for (let k = 0; k < l.pts.length; k += l.trunk ? 2 : 1) { const q = l.pts[k], r = l.rad[k], d = Math.max(0, Math.hypot(x - q[0], z - q[2]) - r * 0.5), e = Math.pow(1 + d / 5, -5); w += e; s += e * q[1]; } } M[j * nx + i] = s / w * sstep(-14, 14, z); }
+  if (!flat) for (let it = 0; it < 6; it++) { const T = M.slice(); for (let j = 1; j < nz - 1; j++) for (let i = 1; i < nx - 1; i++) T[j * nx + i] = (M[j * nx + i] * 4 + M[j * nx + i - 1] + M[j * nx + i + 1] + M[(j - 1) * nx + i] + M[(j + 1) * nx + i]) / 8; M = T; }
+  return (x, z) => { const a = clamp((x - x0) / step, 0, nx - 1.001), b = clamp((z - z0) / step, 0, nz - 1.001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * nx + i; return lerp(lerp(M[k], M[k + 1], u), lerp(M[k + nx], M[k + nx + 1], u), v); };
+}
+// sample, then close every column of the lattice towards the parting surface: nothing can hide behind an edge
+function mesh2(Q, h, opt = {}) {
+  const { f, box, p } = Q, sp = opt.noSpare ? null : Q.spare, mold = Q.sheet || (Q.sheet = sheetOf(Q)), sdraft = Math.sin(clamp(p.draft, 0, 5) * DEG) * 0.9 + 0.004;
+  const bx = { mn: box.mn.slice(), mx: box.mx.slice() }, o = [bx.mn[0] - 2 * h, bx.mn[1] - 2 * h, bx.mn[2] - 2 * h], n = [0, 1, 2].map(k => Math.ceil((bx.mx[k] - bx.mn[k]) / h) + 5 + 4), [nx, ny, nz] = n, sz = nx * ny, V = new Float32Array(sz * nz), b = 4, cx = Math.ceil(nx / b) + 1, cy = Math.ceil(ny / b) + 1, cz = Math.ceil(nz / b) + 1, CV = new Float32Array(cx * cy * cz), band = b * h * 0.95 + 1.6;
+  for (let k = 0, q = 0; k < cz; k++) for (let j = 0; j < cy; j++) for (let i = 0; i < cx; i++) CV[q++] = Q.bare(o[0] + i * b * h, o[1] + j * b * h, o[2] + k * b * h);
+  for (let k = 0; k < cz - 1; k++) for (let j = 0; j < cy - 1; j++) for (let i = 0; i < cx - 1; i++) { let lo = 1e9, hi = -1e9, s = 0; for (let c = 0; c < 8; c++) { const v = CV[((k + (c >> 2)) * cy + j + (c >> 1 & 1)) * cx + i + (c & 1)]; s += v; if (v < lo) lo = v; if (v > hi) hi = v; } const near = lo < band && hi > -band, z1 = Math.min(nz, k * b + b), y1 = Math.min(ny, j * b + b), x1 = Math.min(nx, i * b + b); for (let c = k * b; c < z1; c++) for (let d = j * b; d < y1; d++) for (let e = i * b; e < x1; e++) V[c * sz + d * nx + e] = near ? f(o[0] + e * h, o[1] + d * h, o[2] + c * h) : Math.max(s / 8, 1.5 * h - (o[2] + c * h)); }
+  const F = new Float32Array(V.length), dr = h * sdraft, thick = new Float32Array(nx * nz), used = new Int16Array(nx * nz); let filled = 0;
+  for (let k = 0; k < nz; k++) for (let i = 0; i < nx; i++) { const x = o[0] + i * h, z = o[2] + k * h, at = k * sz + i; let m = clamp(Math.round((mold(x, z) - o[1]) / h), 1, ny - 2);
+    let lo = -1, hi = -1; for (let j = 1; j < ny - 1; j++) if (V[at + j * nx] < 0) { if (lo < 0) lo = j; hi = j; } if (lo >= 0) m = clamp(m, lo + Math.min(3, (hi - lo) >> 1), hi - Math.min(3, (hi - lo) >> 1)); used[k * nx + i] = m; // the line always meets the piece itself, so no wall is drawn out to it
+    let g = V[at + (ny - 1) * nx]; for (let j = ny - 2; j >= m; j--) { const q = at + j * nx, v = V[q], w = g - dr; if (w < v) { F[q] = v - w; g = w; if (v > 0.3 && w < 0) { filled++; thick[k * nx + i] += h; } } else g = v; } let up = g;
+    g = V[at]; for (let j = 1; j < m; j++) { const q = at + j * nx, v = V[q], w = g - dr; if (w < v) { F[q] = v - w; g = w; if (v > 0.3 && w < 0) { filled++; thick[k * nx + i] += h; } } else g = v; } }
+  // where a wall of clay had to be added, it is smoothed sideways. Averaging columns that only grow towards the parting keeps that property
+  { let W = new Float32Array(nx * nz), any = false; for (let q = 0; q < W.length; q++) { W[q] = sstep(1, 3, thick[q]); if (W[q] > 0) any = true; }
+    if (any) { const rr = Math.ceil(3 / h); for (let it = 0; it < rr; it++) { const T = W.slice(); for (let k = 1; k < nz - 1; k++) for (let i = 1; i < nx - 1; i++) { const q = k * nx + i; T[q] = Math.max(W[q], 0.94 * Math.max(W[q - 1], W[q + 1], W[q - nx], W[q + nx])); } W = T; } for (let it = 0; it < rr; it++) { const T = W.slice(); for (let k = 1; k < nz - 1; k++) for (let i = 1; i < nx - 1; i++) { const q = k * nx + i; T[q] = (4 * W[q] + W[q - 1] + W[q + 1] + W[q - nx] + W[q + nx]) / 8; } W = T; }
+      const L = []; for (let k = 2; k < nz - 2; k++) if (o[2] + k * h > 2) for (let i = 2; i < nx - 2; i++) if (W[k * nx + i] > 0.02) L.push(k * nx + i); const cl = v => v > 6 ? 6 : v < -6 ? -6 : v, A = new Float32Array(L.length), idx = new Int32Array(nx * nz).fill(-1); L.forEach((q, e) => idx[q] = e); const n2 = clamp(Math.round(7 / (h * h)), 2, 14);
+      for (let j = 1; j < ny - 1; j++) { const a0 = q => Math.floor(q / nx) * sz + j * nx + q % nx, G0 = Float32Array.from(L, q => cl(V[a0(q)] - F[a0(q)])); if (!G0.some(v => v < 3 && v > -3)) continue; let U = G0.slice(); for (let it = 0; it < n2; it++) { for (let e = 0; e < L.length; e++) { const q = L[e]; let s = 4 * U[e]; for (const d of [1, -1, nx, -nx]) { const g = idx[q + d]; s += g >= 0 ? U[g] : cl(V[a0(q + d)] - F[a0(q + d)]); } A[e] = s / 8; } U.set(A); } for (let e = 0; e < L.length; e++) { const w = W[L[e]]; F[a0(L[e])] += (G0[e] - U[e]) * w; } } } }
+  // corners that touch only across a square would leave a pinched edge: close them with a grain of clay
+  { const st = [1, nx, sz]; for (let q = 0; q < V.length; q++) F[q] = V[q] - F[q]; for (let pass = 0; pass < 12; pass++) { let ch = 0; for (let ax = 0; ax < 3; ax++) { const b1 = st[(ax + 1) % 3], c1 = st[(ax + 2) % 3]; for (let k = 1; k < nz - 2; k++) for (let j = 1; j < ny - 2; j++) for (let i = 1, q = k * sz + j * nx + 1; i < nx - 2; i++, q++) { const s0 = F[q] < 0, s1 = F[q + b1] < 0; if (s0 === s1) continue; const s2 = F[q + c1] < 0; if (s0 === s2 || (F[q + b1 + c1] < 0) !== s0) continue; const m = s0 ? (F[q + b1] < F[q + c1] ? q + b1 : q + c1) : (F[q] < F[q + b1 + c1] ? q : q + b1 + c1); F[m] = -1e-3 * h; ch++; } } if (!ch) break; } for (let q = 0; q < V.length; q++) F[q] = V[q] - F[q]; }
+  Q.line = (x, z) => { const i = clamp(Math.round((x - o[0]) / h), 0, nx - 1), k = clamp(Math.round((z - o[2]) / h), 0, nz - 1); return o[1] + used[k * nx + i] * h; };
+  Q.filled = filled * h * h * h;
+  const look = (x, y, z) => { const a = (x - o[0]) / h, bb = (y - o[1]) / h, c = (z - o[2]) / h; const i = Math.floor(a), j = Math.floor(bb), k = Math.floor(c); if (i < 0 || j < 0 || k < 0 || i >= nx - 1 || j >= ny - 1 || k >= nz - 1) return 0; const u = a - i, v = bb - j, w = c - k, q = k * sz + j * nx + i, F0 = F; return lerp(lerp(lerp(F0[q], F0[q + 1], u), lerp(F0[q + nx], F0[q + nx + 1], u), v), lerp(lerp(F0[q + sz], F0[q + sz + 1], u), lerp(F0[q + sz + nx], F0[q + sz + nx + 1], u), v), w); };
+  const grid = (x, y, z) => { const i = Math.round((x - o[0]) / h), j = Math.round((y - o[1]) / h), k = Math.round((z - o[2]) / h); return i >= 0 && j >= 0 && k >= 0 && i < nx && j < ny && k < nz ? V[k * sz + j * nx + i] - F[k * sz + j * nx + i] : 6 * h; };
+  let seen = 0; const cells = 0; const g = (x, y, z) => f(x, y, z) - look(x, y, z);
+  const spd = (x, y, z) => { if (!sp) return 1e9; const rho = Math.hypot(x, y); let R = sp.R; if (sp.ridges) { const an = Math.asin(clamp(Math.abs(y - 0) / (rho || 1), 0, 1)) * sp.R; R += 1.6 * Math.max(0, 1 - an / 2.2); } const a = rho - R, c = Math.max(z - 2, -z - sp.H); return Math.min(Math.max(a, c), 0) + Math.hypot(Math.max(a, 0), Math.max(c, 0)); };
+  // body and spare are one solid; the body's part comes from the lattice, the skin is then pulled onto the exact form
+  const whole = (x, y, z) => { const i = (x - o[0]) / h, r = Math.abs(i - Math.round(i)) < 1e-4, j = (y - o[1]) / h, k = (z - o[2]) / h, on = r && Math.abs(j - Math.round(j)) < 1e-4 && Math.abs(k - Math.round(k)) < 1e-4; return Math.min(on ? grid(x, y, z) : z < -2.5 ? 6 : g(x, y, z), spd(x, y, z)); };
+  const b2 = { mn: bx.mn.slice(), mx: bx.mx.slice() }; if (sp) { const s = Math.ceil((sp.H + 2) / h) * h; b2.mn[2] -= s; }
+  const m = RZ.polygonize(whole, b2, h, { project: opt.project ?? 2 }); m.g = whole; return m;
+}
+// strict look: every point of the skin, moved out along its own half's pull, must be clear of the piece
+function releases(mesh, sheet, tol = 0.25) {
+  const P = mesh.positions, I = mesh.indices, nt = I.length / 3, g = Math.max(0.35, mesh.h * 0.5); let a0 = 1e9, a1 = -1e9, c0 = 1e9, c1 = -1e9; for (let i = 0; i < P.length; i += 3) { a0 = Math.min(a0, P[i]); a1 = Math.max(a1, P[i]); c0 = Math.min(c0, P[i + 2]); c1 = Math.max(c1, P[i + 2]); }
+  const nx = Math.ceil((a1 - a0) / g) + 3, nz = Math.ceil((c1 - c0) / g) + 3, T = [new Float32Array(nx * nz).fill(-1e9), new Float32Array(nx * nz).fill(1e9)], cls = new Uint8Array(nt); let bad = 0, flat = 0, area = 0, spots = 0;
+  for (let t = 0; t < nt; t++) { const a = 3 * I[3 * t], b = 3 * I[3 * t + 1], c = 3 * I[3 * t + 2], X = [a, b, c].map(q => (P[q] - a0) / g + 1), Z = [a, b, c].map(q => (P[q + 2] - c0) / g + 1), den = (Z[1] - Z[2]) * (X[0] - X[2]) + (X[2] - X[1]) * (Z[0] - Z[2]); if (Math.abs(den) < 1e-9) continue; for (let j = Math.ceil(Math.min(...Z)); j <= Math.max(...Z); j++) for (let i = Math.ceil(Math.min(...X)); i <= Math.max(...X); i++) { const u = ((Z[1] - Z[2]) * (i - X[2]) + (X[2] - X[1]) * (j - Z[2])) / den, v = ((Z[2] - Z[0]) * (i - X[2]) + (X[0] - X[2]) * (j - Z[2])) / den; if (u < -1e-6 || v < -1e-6 || u + v > 1.000001) continue; const y = u * P[a + 1] + v * P[b + 1] + (1 - u - v) * P[c + 1], k = j * nx + i; if (y > T[0][k]) T[0][k] = y; if (y < T[1][k]) T[1][k] = y; } }
+  const out = new Uint8Array(nt); for (let t = 0; t < nt; t++) { const a = 3 * I[3 * t], b = 3 * I[3 * t + 1], c = 3 * I[3 * t + 2], x = (P[a] + P[b] + P[c]) / 3, y = (P[a + 1] + P[b + 1] + P[c + 1]) / 3, z = (P[a + 2] + P[b + 2] + P[c + 2]) / 3, ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2], n1 = uz * vx - ux * vz, nl = Math.hypot(uy * vz - uz * vy, n1, ux * vy - uy * vx) || 1e-9, ny = n1 / nl, ar = nl / 2; area += ar;
+    const free = s => { // is there a way out along ±y within the tolerance?
+      const M = T[s], i0 = Math.round((x - a0) / g + 1), j0 = Math.round((z - c0) / g + 1); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = M[(j0 + j) * nx + i0 + i]; if (s ? q >= y - tol : q <= y + tol) return true; } return false; };
+    let s = y >= sheet(x, z) ? 0 : 1; if (Math.abs(ny) > 0.2 && Math.abs(y - sheet(x, z)) < 2.5) s = ny > 0 ? 0 : 1; if (!free(s)) { if (free(1 - s)) s = 1 - s; else { out[t] = 1; } } cls[t] = s + ((s ? -ny : ny) < 0.005 && !out[t] ? 100 : 0); if (cls[t] >= 100) flat += ar; }
+  // specks: single facets in a sharp corner are the mesh, not the form
+  const E = new Map(), nb = Array.from({ length: nt }, () => []); for (let t = 0; t < nt; t++) if (out[t]) for (let e = 0; e < 3; e++) { const v = I[3 * t + e]; (E.get(v) || E.set(v, []).get(v)).push(t); } const S = new Uint8Array(nt); let spotA = 0;
+  for (let t0 = 0; t0 < nt; t0++) if (out[t0] && !S[t0]) { const q = [t0]; S[t0] = 1; let a = 0; for (let h = 0; h < q.length; h++) { const t = q[h], A = 3 * I[3 * t], B = 3 * I[3 * t + 1], D = 3 * I[3 * t + 2]; a += Math.hypot((P[B + 1] - P[A + 1]) * (P[D + 2] - P[A + 2]) - (P[B + 2] - P[A + 2]) * (P[D + 1] - P[A + 1]), (P[B + 2] - P[A + 2]) * (P[D] - P[A]) - (P[B] - P[A]) * (P[D + 2] - P[A + 2]), (P[B] - P[A]) * (P[D + 1] - P[A + 1]) - (P[B + 1] - P[A + 1]) * (P[D] - P[A])) / 2; for (let e = 0; e < 3; e++) for (const r of E.get(I[3 * t + e])) if (!S[r]) { S[r] = 1; q.push(r); } } bad += a; if (a >= 4) { spots++; spotA += a; for (const t of q) cls[t] = 200; } }
+  return { cls, out, T, map: (x, z) => Math.round((z - c0) / g + 1) * nx + Math.round((x - a0) / g + 1), spots, spotArea: spotA, strayArea: bad, lockPct: spotA / area * 100, flatPct: flat / area * 100, area, maxDepth: 0, dirs: [[0, 1, 0], [0, -1, 0]] };
+}
+function rodRoom(Q) { const { p, bare } = Q, rr = p.rodD / 2 + 4; let z = 4; for (; z < 600; z++) { let ok = bare(0, 0, z) < -4; for (let j = 0; j < 12 && ok; j++) ok = bare(rr * Math.cos(j / 12 * TAU), rr * Math.sin(j / 12 * TAU), z) < 0; if (!ok) break; } return z; }
+// the last fraction of a millimetre: corners still behind an edge slide out along the pull until they are clear
+function mend(m, an, line) {
+  const P = m.positions, I = m.indices; let top = an, keep = P.slice(); for (let it = 0; it < 24 && an.strayArea > 0; it++) {
+    const done = new Uint8Array(P.length / 3); for (let t = 0; t < an.out.length; t++) if (an.out[t]) { let y = 0; for (let e = 0; e < 3; e++) y += P[3 * I[3 * t + e] + 1] / 3; const A = 3 * I[3 * t], s = y >= line(P[A], P[A + 2]) ? 0 : 1, B = 3 * I[3 * t + 1], D = 3 * I[3 * t + 2], ux = P[B] - P[A], uy = P[B + 1] - P[A + 1], uz = P[B + 2] - P[A + 2], vx = P[D] - P[A], vy = P[D + 1] - P[A + 1], vz = P[D + 2] - P[A + 2], n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx], nl = Math.hypot(...n) || 1, wall = Math.abs(n[1]) / nl < 0.45; for (let e = 0; e < 3; e++) { const v = I[3 * t + e]; if (done[v]) continue; done[v] = 1; if (wall) { P[3 * v] += n[0] / nl * 0.4; P[3 * v + 2] += n[2] / nl * 0.4; continue; } const q = an.T[s][an.map(P[3 * v], P[3 * v + 2])], d = q - P[3 * v + 1]; if (s ? d < 0 : d > 0) if (Math.abs(d) < 4) P[3 * v + 1] += d * 0.9; } }
+    an = releases(m, line); if (an.strayArea < top.strayArea) { top = an; keep = P.slice(); } }
+  if (top !== an) { P.set(keep); an = releases(m, line); }
+  return an;
+}
+function build2(p, h, opt = {}) {
+  const Q = solid(p), C = Q.C, m = mesh2(Q, h, { project: opt.project }), an = mend(m, releases(m, Q.line), Q.line), g = m.g; delete m.g;
+  const pulls = an.dirs, u = { unit: 0, mesh: m, pulls, antipodal: true, pull: pulls[0], an: { cls: an.cls, lockPct: an.lockPct, flatPct: an.flatPct, maxDepth: 0, spots: an.spots, spotArea: an.spotArea, stray: an.strayArea, parts: 2 }, spare: Q.spare, joint: null, lobes: C.all.filter(l => !l.nub && !l.bump).map(l => l.id), volume: RZ.volume(m), open: opt.check ? RZ.checkClosed(m) : undefined, plan: { dirs: pulls, antipodal: true, plane: p.parting === 'flat' ? { n: [0, 1, 0], d: 0 } : undefined } };
+  if (opt.owners) { const P = m.positions, w = u.owners = new Int16Array(P.length / 3); for (let i = 0; i < w.length; i++) w[i] = P[3 * i + 2] < 0 ? 0 : Q.own(P[3 * i], P[3 * i + 1], P[3 * i + 2]); }
+  if (opt.lines) u.lines = calmLine(m, RZ.partingLines(m, an)); if (opt.keepAn) { u.fullAn = an; u.field = g; }
+  const c = C.poise.com, H = C.look.top;
+  return { eng: 2, units: [u], habit: C.key, filled: Q.filled, lobes: C.all.filter(l => !l.nub && !l.bump).map(l => ({ id: l.id, parent: l.host ? l.host.id : -1, unit: 0, end: l.end, tip: l.pts[l.pts.length - 1], mid: l.pts[Math.round(l.pts.length * 0.55)], W: l.W, L: l.L, trunk: !!l.trunk })), zRest: 0, balance: { ok: C.poise.m > -1 && C.poise.foot < 9 && Math.hypot(c[0], c[1]) < 3, tilt: 0, comH: c[2], comOff: Math.hypot(c[0], c[1]), baseR: Q.foot, trunkH: C.look.trunkH * H, H, trunk: true, stand: true, habit: HABITS2[C.key].label }, upright: true, stand: true, rod: { x: 0, y: 0, zb: 0, inside: rodRoom(Q) + 4, R: Q.spare.R, off: Math.hypot(c[0], c[1]), com: c } };
+}
+// where a clicked point sits on the hand: the finger, the place along it, and the way out from its middle
+function anchor(p, P) { const C = hand(p); let b = null; for (const l of C.all) if (!l.nub && !l.bump) l.pts.forEach((q, i) => { const d = Math.hypot(P[0] - q[0], P[1] - q[1], P[2] - q[2]) - l.rad[i]; if (!b || d < b.d) b = { d, l, i }; }); const q = b.l.pts[b.i], v = P.map((x, k) => x - q[k]), N = b.l.N[b.i], T = b.l.tan[b.i]; const y = v[1], n = v[0] * N[0] + v[2] * N[2], t = v[0] * T[0] + v[2] * T[2]; return { l: b.l.id, i: b.i, o: [n, y - t * T[1], t].map(x => +x.toFixed(2)) }; }
+function vary2(parent, opt) {
+  const a = { subtle: 0.35, medium: 0.7, bold: 1.2 }[opt.strength] || 0.7, r = rng(opt.series * 1013 + opt.index * 7919 + 17), j = x => (r() * 2 - 1) * x * a, p = { ...parent, edits: {}, marks: [] }, vs = opt.vary || { structure: true, proportions: true, skin: true }, seed = 1 + Math.floor(r() * 99990), go = (k, d, lo, hi) => { const e = j(d); return [k, +clamp(parent[k] + e, lo, hi).toFixed(3)]; };
+  const S = [go('gesture', 0.35, 0, 1), go('sky', 0.3, 0, 1), go('lean', 0.3, 0, 1)], W = [go('girth', 0.2, 0.7, 1.4), go('contrast', 0.35, 0, 1), go('pinch', 0.35, 0, 1), go('trunkVar', 0.35, 0, 1), go('nubs', 0.35, 0, 1)], K = [go('ringSp', 5, 7, 26), go('ringDepth', 0.3, 0, 1.4), go('lumps', 0.7, 0, 3), go('wrinkle', 0.2, 0, 1)], n = Math.round(j(2.5));
+  if (vs.structure) { p.seed = seed; p.lobes = clamp(parent.lobes + n, 2, 16); S.forEach(([k, v]) => p[k] = v); } if (vs.proportions) W.forEach(([k, v]) => p[k] = v); if (vs.skin) K.forEach(([k, v]) => { if (parent[k] > 0) p[k] = v; });
+  p.variation = { of: parent.name, series: opt.series, index: opt.index, strength: opt.strength, code: `S${opt.series}-${String(opt.index + 1).padStart(2, '0')}` }; p.name = `${parent.name} ${p.variation.code}`; return p;
+}
+RZ.vary = (p, o) => p.eng === 2 ? vary2(p, o) : old.vary(p, o); RZ.anchor2 = anchor; RZ.DEFAULTS2 = DEFAULTS2; RZ.HABITS2 = HABITS2; RZ.autoHabit = autoHabit; RZ.hand2 = hand; RZ.WHY = WHY; RZ.solid2 = solid; RZ.mesh2 = mesh2; RZ.sheet2 = sheetOf; RZ.releases = releases; RZ.LIMB_SHAPES = LIMBS;
+RZ.buildUnits = (p, det, h, opt) => p.eng === 2 ? build2(p, h, opt) : old.buildUnits(p, det, h, opt);
+RZ.planPieces = (p, opt) => p.eng === 2 ? { det: [], lockPct: 0, plans: undefined } : old.planPieces(p, opt);
+})(RZ);
+
 
 </script>
 <script id="rzworker" type="text/plain">
@@ -1526,46 +1855,47 @@ const CLAYS = {
 
 // ---------- presets ----------
 const PRESETS = {
-  pebble: { label: 'Pebble hand', p: { abstract: 0.85, lobes: 6, lobeLen: 52, lobeW: 42, flat: 0.85, angle: 58, chain: 0.1, rise: 0.3, neck: 0.7, plump: 0.8, knobs: 0.2, cutEnds: 0.25, shoots: 0.3, buds: 0 } },
-  flow: { label: 'Flowing column', p: { abstract: 0.6, lobes: 8, lobeLen: 62, lobeW: 34, flat: 0.85, angle: 44, chain: 0.5, rise: 0.4, neck: 0.7, plump: 0.6, knobs: 0.15, cutEnds: 0.2, shoots: 0.3, buds: 0.1 } },
-  hand: { label: 'Market hand', p: { lobes: 9, lobeLen: 46, lobeW: 36, flat: 0.8, angle: 62, chain: 0.05, rise: 0.3, neck: 0.64, plump: 0.6, knobs: 0.3, cutEnds: 0.2, shoots: 0.55, buds: 0.3 } },
-  big: { label: 'Big old rhizome', p: { lobes: 15, lobeLen: 64, lobeW: 44, flat: 0.74, angle: 52, chain: 0.3, rise: 0.22, neck: 0.7, plump: 0.5, knobs: 0.35, cutEnds: 0.35, shoots: 0.7, buds: 0.15 } },
-  young: { label: 'Young ginger', p: { lobes: 7, lobeLen: 58, lobeW: 34, flat: 0.82, angle: 50, chain: 0.1, rise: 0.45, neck: 0.58, plump: 0.7, knobs: 0.25, cutEnds: 0.1, shoots: 0.3, buds: 0.75 } },
-  slender: { label: 'Long fingers', p: { lobes: 9, lobeLen: 78, lobeW: 30, flat: 0.8, angle: 48, chain: 0.45, rise: 0.2, neck: 0.75, plump: 0.4, knobs: 0.2, cutEnds: 0.3, shoots: 0.5, buds: 0.2 } },
-  knob: { label: 'Knobbly fist', p: { lobes: 13, lobeLen: 44, lobeW: 40, flat: 0.8, angle: 66, chain: 0.05, rise: 0.4, neck: 0.55, plump: 0.8, knobs: 0.55, cutEnds: 0.15, shoots: 0.6, buds: 0.35 } },
-  single: { label: 'Single finger', p: { lobes: 2, lobeLen: 70, lobeW: 38, flat: 0.8, angle: 30, chain: 0.9, rise: 0.25, neck: 0.66, plump: 0.6, knobs: 0, cutEnds: 0.5, shoots: 0.5, buds: 0.3 } },
+  studio: { label: 'Studio ginger', p: {} },
+  slim: { label: 'Slim figure', p: { habit: 'figure', lobes: 5, girth: 0.82, pinch: 0.75, gesture: 0.8 } },
+  fist: { label: 'Heavy fist', p: { habit: 'gnarled', lobes: 8, girth: 1.22, contrast: 0.8, sky: 0.45, trunkVar: 0.9 } },
+  tree: { label: 'Little tree', p: { habit: 'crown', lobes: 9, girth: 0.92, sky: 0.9 } },
+  many: { label: 'Many fingers', p: { habit: 'candelabra', lobes: 14, girth: 0.95, open: 4 } },
+  three: { label: 'Three volumes', p: { lobes: 3, girth: 1.12, contrast: 0.85, gesture: 0.9, nubs: 0.3 } },
+  hug: { label: 'Curled arm', p: { habit: 'embrace', lobes: 6, gesture: 0.9 } },
 };
+const PRESET_BASE = ['habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'blend', 'cutEnds'];
+const D2 = RZ.DEFAULTS2, smooth0 = { ringDepth: 0, scallop: 0, wrinkle: 0, lumps: 0, dots: 0, scarDepth: 0 };
 const SKINS = {
-  none: { label: 'Smooth', p: { ringDepth: 0, ringRag: 0, wrinkle: 0, lumps: 0, scarDepth: 0, eyes: 0, dots: 0 } },
-  echo: { label: 'Faint rings', p: { ringSp: 9, ringDepth: 0.25, ringW: 2.2, ringTilt: 0.3, ringRag: 0.2, wrinkle: 0, lumps: 0, scarDepth: 0, eyes: 0, dots: 0 } },
-  soft: { label: 'Soft lumps', p: { ringDepth: 0, ringRag: 0, wrinkle: 0, lumps: 1.4, scarDepth: 0, eyes: 0.3, dots: 0 } },
-  mature: { label: 'Mature', p: { ringSp: 7.5, ringDepth: 0.45, ringW: 1.4, ringTilt: 0.35, ringRag: 0.55, wrinkle: 0.35, wrinkleSp: 4, lumps: 1.6, scarDepth: 0.7, eyes: 0.4, dots: 0.35 } },
-  fresh: { label: 'Fresh & taut', p: { ringSp: 9, ringDepth: 0.3, ringW: 1.6, ringTilt: 0.25, ringRag: 0.35, wrinkle: 0.1, wrinkleSp: 6, lumps: 1.0, scarDepth: 0.6, eyes: 0.3, dots: 0.2 } },
-  dry: { label: 'Dry & wrinkled', p: { ringSp: 6.5, ringDepth: 0.55, ringW: 1.3, ringTilt: 0.45, ringRag: 0.75, wrinkle: 0.7, wrinkleSp: 3.2, lumps: 2.2, scarDepth: 0.9, eyes: 0.5, dots: 0.45 } },
-  rings: { label: 'Strong rings', p: { ringSp: 5.5, ringDepth: 0.8, ringW: 1.6, ringTilt: 0.3, ringRag: 0.4, wrinkle: 0.2, wrinkleSp: 5, lumps: 1.4, scarDepth: 0.8, eyes: 0.4, dots: 0.25 } },
+  natural: { label: 'Natural', p: Object.fromEntries(['ringSp', 'ringDepth', 'ringW', 'ringTilt', 'ringRag', 'scallop', 'wrinkle', 'lumps', 'dots', 'scarDepth'].map(k => [k, D2[k]])) },
+  young: { label: 'Young and taut', p: { ringSp: 18, ringDepth: 0.4, ringW: 1.3, ringTilt: 0.35, ringRag: 0.3, scallop: 0.9, wrinkle: 0, lumps: 0.8, dots: 0.2, scarDepth: 0.8 } },
+  old: { label: 'Old and dry', p: { ringSp: 9, ringDepth: 0.85, ringW: 1.4, ringTilt: 0.8, ringRag: 0.75, scallop: 0.8, wrinkle: 0.75, lumps: 2.1, dots: 0.8, scarDepth: 2 } },
+  rings: { label: 'Strong rings', p: { ringSp: 12, ringDepth: 1.2, ringW: 1.7, ringTilt: 0.5, ringRag: 0.25, scallop: 1.2, wrinkle: 0.1, lumps: 1.1, dots: 0.3, scarDepth: 1.2 } },
+  soft: { label: 'Soft lumps', p: { ...smooth0, lumps: 2 } },
+  none: { label: 'Smooth', p: smooth0 },
 };
 
 // ---------- sliders ----------
+const pc = v => Math.round(v * 100) + '%';
 const SL = {
-  branch: [['lobes', 'Lobes', 1, 32, 1, v => v], ['angle', 'Spread', 20, 85, 1, v => v + '°'], ['tree', 'Branching depth', 0, 1, .05, v => Math.round(v * 100) + '%'], ['chain', 'Long chains', 0, 1, .05, v => Math.round(v * 100) + '%'], ['knobs', 'Small knobs', 0, 1, .05, v => Math.round(v * 100) + '%'], ['rise', 'Tips lift', 0, 1, .05, v => Math.round(v * 100) + '%'], ['bend', 'Wander', 0, 1, .05, v => Math.round(v * 100) + '%']],
-  finger: [['lobeLen', 'Lobe length', 25, 160, 1, v => v + ' mm'], ['lobeW', 'Lobe width', 14, 90, 1, v => v + ' mm'], ['flat', 'Section height', .5, 1, .01, v => Math.round(v * 100) + '%'], ['neck', 'Waist', .35, .95, .01, v => Math.round(v * 100) + '%'], ['plump', 'Plumpness', 0, 1, .05, v => Math.round(v * 100) + '%'], ['lenVar', 'Length varies', 0, .6, .01, v => '±' + Math.round(v * 100) + '%'], ['wVar', 'Width varies', 0, .5, .01, v => '±' + Math.round(v * 100) + '%'], ['blend', 'Junction blend', 2, 12, .5, v => v + ' mm']],
-  abs: [['abstract', 'Abstraction', 0, 1, .05, v => Math.round(v * 100) + '%'], ['girth', 'Girth', 0.8, 1.6, .05, v => '×' + v.toFixed(2)], ['depth', 'Depth (front to back)', 0, 1, .05, v => Math.round(v * 100) + '%'], ['pods', 'Swellings front and back', 0, 1, .05, v => Math.round(v * 100) + '%']],
-  size: [['scale', 'Scale', 40, 260, 1, v => v + '%']],
-  base: [['baseCut', 'Base cut height', 0.08, 0.45, 0.01, v => Math.round(v * 100) + '%'], ['rodD', 'Rod Ø', 3, 20, 1, v => v + ' mm'], ['rodIn', 'Straight trunk for the rod', 0, 300, 10, v => v ? v + ' mm' : 'Off'], ['trunkVar', 'Trunk variation', 0, 1, .05, v => Math.round(v * 100) + '%']],
-  ends: [['shoots', 'Shoot scars', 0, 1, .05, v => Math.round(v * 100) + '%'], ['cutEnds', 'Cut ends', 0, 1, .05, v => Math.round(v * 100) + '%'], ['buds', 'Pointed buds', 0, 1, .05, v => Math.round(v * 100) + '%']],
-  rings: [['ringSp', 'Spacing', 2.5, 16, .5, v => v + ' mm'], ['ringDepth', 'Depth', 0, 1.2, .05, v => v.toFixed(2) + ' mm'], ['ringW', 'Line width', 1, 3, .1, v => v.toFixed(1) + ' mm'], ['ringTilt', 'Waviness', 0, 1, .05, v => Math.round(v * 100) + '%'], ['ringRag', 'Ragged & broken', 0, 1, .05, v => Math.round(v * 100) + '%']],
-  wrinkle: [['wrinkle', 'Wrinkle depth', 0, 1.2, .02, v => v.toFixed(2) + ' mm'], ['wrinkleSp', 'Wrinkle spacing', 2.5, 12, .5, v => v + ' mm'], ['lumps', 'Lumps', 0, 5, .1, v => v.toFixed(1) + ' mm'], ['dots', 'Root dots', 0, 1, .05, v => v.toFixed(2) + ' mm']],
-  scar: [['scarDepth', 'Scar depth', 0, 2, .05, v => v.toFixed(2) + ' mm'], ['eyes', 'Dormant eyes', 0, 1, .05, v => Math.round(v * 100) + '%']],
+  branch: [['lobes', 'Fingers', 1, 16, 1, v => v], ['sky', 'Reach for the sky', 0, 1, .05, pc], ['gesture', 'Gesture', 0, 1, .05, pc], ['lean', 'Depth, front to back', 0, 1, .05, pc], ['open', 'Open space', 1, 16, 1, v => v + ' mm']],
+  finger: [['girth', 'Fullness', .7, 1.4, .02, v => '×' + v.toFixed(2)], ['contrast', 'Big against small', 0, 1, .05, pc], ['pinch', 'Narrow necks', 0, 1, .05, pc], ['thick', 'Thickness', .6, 1.05, .01, pc], ['nubs', 'Buds and nubs', 0, 1, .05, pc], ['cutEnds', 'Broken ends', 0, 1, .05, pc], ['blend', 'Soft joins', 3, 14, .5, v => v + ' mm']],
+  size: [['height', 'Height', 120, 600, 5, v => v + ' mm']],
+  base: [['trunkVar', 'Swell and pinch', 0, 1, .05, pc], ['rodIn', 'Rod room', 60, 300, 10, v => v + ' mm'], ['rodD', 'Rod Ø', 3, 12, 1, v => v + ' mm']],
+  rings: [['ringSp', 'Spacing', 2.5, 28, .5, v => v + ' mm'], ['ringDepth', 'Height', 0, 1.6, .05, v => v.toFixed(2) + ' mm'], ['ringW', 'Line width', 1, 3, .1, v => v.toFixed(1) + ' mm'], ['ringTilt', 'Waviness', 0, 1, .05, v => Math.round(v * 100) + '%'], ['ringRag', 'Ragged & broken', 0, 1, .05, pc], ['scallop', 'Swell between rings', 0, 2, .05, v => v.toFixed(2) + ' mm']],
+  wrinkle: [['wrinkle', 'Wrinkle depth', 0, 1.2, .02, v => v.toFixed(2) + ' mm'], ['lumps', 'Lumps', 0, 5, .1, v => v.toFixed(1) + ' mm'], ['dots', 'Pits and dots', 0, 1.5, .05, v => v.toFixed(2) + ' mm']],
+  scar: [['scarDepth', 'Crumpled scars', 0, 3, .05, v => v.toFixed(2) + ' mm']],
   clay: [['shrink', 'Shrinkage', 0, 25, .5, v => v + '%']],
   join: [['joinGap', 'Joint gap', 0, 2, .1, v => v.toFixed(1) + ' mm']],
   spare: [['spareD', 'Hole Ø fired', 10, 40, 1, v => v + ' mm'], ['spareLen', 'Spare length', 10, 60, 1, v => v + ' mm print']],
   rest: [['rest', 'Flat pad', 0, 8, .5, v => v + ' mm']],
   mold: [['plasterWall', 'Plaster wall', 15, 60, 1, v => v + ' mm'], ['draft', 'Min. draft', 0, 5, .5, v => v + '°']],
 };
-const SHAPE_KEYS = new Set(['depth', 'pods', 'trunkVar', 'habit', 'rodIn', 'parting', 'tree', 'girth', 'rodD', 'abstract', 'pose', 'baseCut', 'seed', 'lobes', 'angle', 'chain', 'knobs', 'rise', 'bend', 'lobeLen', 'lobeW', 'flat', 'neck', 'plump', 'lenVar', 'wVar', 'blend', 'scale', 'shoots', 'cutEnds', 'buds', 'angleVar', 'rest']);
+const SHAPE_KEYS = new Set(['height', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'edits', 'marks', 'depth', 'pods', 'trunkVar', 'habit', 'rodIn', 'parting', 'tree', 'girth', 'rodD', 'abstract', 'pose', 'baseCut', 'seed', 'lobes', 'angle', 'chain', 'knobs', 'rise', 'bend', 'lobeLen', 'lobeW', 'flat', 'neck', 'plump', 'lenVar', 'wVar', 'blend', 'scale', 'shoots', 'cutEnds', 'buds', 'angleVar', 'rest']);
 
 const UP = () => P.pose !== 'lie';
-let P = { ...RZ.DEFAULTS, name: 'Zingiber officinale I', detachList: [] };
+const NEW = { ...RZ.DEFAULTS, ...RZ.DEFAULTS2 }, isNew = () => P.eng === 2;
+let P = { ...NEW, seed: 5, name: 'Zingiber officinale I', detachList: [], edits: {}, marks: [] };
+const opened = q => q.eng === 2 ? { ...NEW, edits: {}, marks: [], ...q } : { ...RZ.DEFAULTS, ...q, eng: 1 }; // designs saved before the new generator keep their own
 // ---------- history ----------
 let hist = [], hpos = -1;
 function pushHistory() { hist = hist.slice(0, hpos + 1); hist.push(JSON.stringify(P)); if (hist.length > 80) hist.shift(); hpos = hist.length - 1; $('#undo').disabled = hpos <= 0; $('#redo').disabled = true; }
@@ -1584,15 +1914,15 @@ function slider(host, [k, label, mn, mx, st, fmt]) {
 }
 for (const [g, list] of Object.entries(SL)) { const host = $('#sl-' + g); if (host) list.forEach(s => slider(host, s)); }
 function syncUI() {
-  for (const list of Object.values(SL)) for (const [k, , , , , fmt] of list) { const i = $('#s-' + k); if (i) { i.value = P[k]; $('#o-' + k).textContent = fmt(P[k]); } }
+  for (const list of Object.values(SL)) for (const [k, , , , , fmt] of list) { const i = $('#s-' + k); if (i) { i.closest('.row').hidden = P[k] === undefined; if (P[k] === undefined) continue; i.value = P[k]; $('#o-' + k).textContent = fmt(P[k]); } }
   $('#seed').value = P.seed; $('#name').value = P.name;
-  $('#safeSkin').checked = P.safeSkin !== false; $('#ridges').checked = P.ridges !== false;
-  $('#poseNote').textContent = P.pose === 'stand' && P.rodIn > 0 ? `A flat hand on a straight central trunk: the trunk goes straight up from the pour hole for at least ${P.rodIn} mm, so the display rod slides deep inside, and the fingers branch off it to both sides, then branch again. The fingers are placed so the centre of mass sits right above the pour hole. It is fired lying flat on its broad side.` : P.pose === 'stand' ? 'Like a real ginger hand: the fingers grow in one plane and the hand stands on edge. It is turned so its centre of mass sits right above its lowest end, which gets a small flat with the pour hole. A thin metal rod goes into that hole into a wooden block, and the piece balances on it. It is fired lying flat on its broad side.' : 'The hand grows around a central axis from a flat cut base. It is tilted so its centre of mass sits right above the pour hole in the middle of the base: a metal rod goes into that hole and the piece balances upright on it, over a wooden pedestal. It is fired lying on its side.';
-  { const r = $('#s-baseCut'); if (r) r.closest('.row').hidden = P.pose === 'stand'; }
-  { const r = $('#s-rodIn'); if (r) r.closest('.row').hidden = P.pose !== 'stand'; const t = $('#s-trunkVar'); if (t) t.closest('.row').hidden = P.pose !== 'stand'; }
-  if (P.pose === 'lie') P.pose = 'stand'; // horizontal display mode removed (it only fires lying down)
-  segSet('#pose', P.pose); $('#poseUp').hidden = !UP(); $('#poseLie').hidden = UP(); $('#pourBox').hidden = UP(); $('#restBox').hidden = UP();
-  segSet('#habit', P.habit || 'auto'); segSet('#moldMax', P.moldMax || 3); segSet('#parting', P.parting || 'free'); segSet('#finish', P.finish); segSet('#detach', P.detach); segSet('#pour', P.pour); segSet('#exRes', String(P.exRes || '0.75'));
+  $('#safeSkin').checked = P.safeSkin !== false; $('#ridges').checked = P.ridges !== false; const nw = isNew();
+  $$('.v2').forEach(e => e.hidden = !nw); $('#oldBox').hidden = nw; $('#safeRow').hidden = nw; $('#detachBox').hidden = nw; $('#modes [data-v=pieces]').hidden = nw; { const s = $('#s-scallop'); if (s) s.closest('.row').hidden = nw ? false : true; }
+  if (nw && view === 'pieces') setView('clay');
+  $$('#habit .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.habit)); $('#habitNote').textContent = P.habit === 'auto' ? `By seed: every new seed can hold itself differently. This one: ${RZ.HABITS2[RZ.autoHabit(P.seed)].label}.` : HABIT_NOTE[P.habit] || '';
+  if (P.pose === 'lie') P.pose = 'stand';
+  $('#pourBox').hidden = UP(); $('#restBox').hidden = UP(); handUI();
+  segSet('#parting', P.parting || 'free'); segSet('#finish', P.finish); segSet('#detach', P.detach); segSet('#pour', P.pour); segSet('#exRes', String(P.exRes || '0.75'));
   $$('#clays .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.clay));
   $('#pourNote').textContent = P.pour === 'cut' ? 'The pour hole sits in the cut face at the base of the hand, where a broken ginger is flat anyway. The spare lies in the parting plane, so both mold halves share it. Stand the mold on that end to pour.' : 'The pour hole goes straight up from the underside, right below the centre of mass, so a metal display rod can go in and the hand balances on it. The hole sits in the bottom part of the mold; turn the mold over to pour.';
   $('#exResNote').textContent = { '1.0': 'About 1 mm triangles. Quick, fine for most printers.', '0.75': 'About 0.75 mm. Keeps the node rings crisp.', '0.6': 'About 0.6 mm. Biggest files; use for small hands with fine skin.' }[String(P.exRes || '0.75')];
@@ -1603,27 +1933,29 @@ function seg(sel, key, after) { $$(sel + ' button').forEach(b => b.addEventListe
 seg('#finish', 'finish', () => { applyLook(); if (view !== 'clay') setView('clay'); });
 seg('#detach', 'detach', () => change('detach'));
 seg('#pour', 'pour');
-seg('#habit', 'habit'); seg('#moldMax', 'moldMax'); seg('#parting', 'parting');
-seg('#pose', 'pose', () => { P.detachList = []; firstShow = true; change('pose'); });
+seg('#parting', 'parting');
+const HABIT_NOTE = { candelabra: 'Two long arms rise from low down on either side, with smaller ones above.', pagoda: 'Tiers of short plump fingers, wide below and small on top.', gnarled: 'Few, heavy, knuckled fingers.', figure: 'A torso with a waist: one arm raised, one hanging.', dancer: 'One arm sweeps up from the foot, the body answers on the other side.', crown: 'A slim stem that opens into a crown of fingers.', embrace: 'One arm climbs and curls over the top.', reaching: 'One long arm carries the movement, the rest stays small.' };
+$('#habit').innerHTML = `<button class="chip" data-v="auto">By seed</button>` + Object.entries(RZ.HABITS2).map(([k, v]) => `<button class="chip" data-v="${k}">${v.label}</button>`).join('');
+$$('#habit .chip').forEach(b => b.onclick = () => { P.habit = b.dataset.v; fresh(); pushHistory(); syncUI(); change('habit'); });
+const fresh = () => { P.edits = {}; P.marks = []; P.detachList = []; picked = null; }; // hand work belongs to one hand
+$('#regrow').onclick = () => { const keep = Object.fromEntries(['name', 'clay', 'shrink', 'finish', 'plasterWall', 'rodD', 'exRes'].map(k => [k, P[k]])); P = { ...NEW, ...keep, seed: P.seed, edits: {}, marks: [], detachList: [] }; firstShow = true; pushHistory(); syncUI(); change('all'); };
 seg('#exRes', 'exRes', () => {});
 $('#safeSkin').onchange = e => { P.safeSkin = e.target.checked; pushHistory(); change('safeSkin'); };
 $('#ridges').onchange = e => { P.ridges = e.target.checked; pushHistory(); change('ridges'); };
 $('#name').oninput = e => { P.name = e.target.value; };
-$('#seed').onchange = e => { P.seed = clamp(Math.round(+e.target.value || 1), 1, 99999); pushHistory(); change('seed'); };
-$('#newHand').onclick = () => { P.seed = 1 + Math.floor(Math.random() * 99990); P.detachList = []; pushHistory(); syncUI(); change('seed'); };
+$('#seed').onchange = e => { P.seed = clamp(Math.round(+e.target.value || 1), 1, 99999); fresh(); pushHistory(); syncUI(); change('seed'); };
+$('#newHand').onclick = () => { P.seed = 1 + Math.floor(Math.random() * 99990); fresh(); pushHistory(); syncUI(); change('seed'); };
 $('#presets').innerHTML = Object.entries(PRESETS).map(([k, v]) => `<button class="chip" data-v="${k}">${v.label}</button>`).join('');
-$$('#presets .chip').forEach(b => b.onclick = () => { Object.assign(P, PRESETS[b.dataset.v].p); P.detachList = []; pushHistory(); syncUI(); change('all'); });
+$$('#presets .chip').forEach(b => b.onclick = () => { for (const k of PRESET_BASE) P[k] = D2[k]; Object.assign(P, PRESETS[b.dataset.v].p); fresh(); pushHistory(); syncUI(); change('all'); });
 $('#skinPresets').innerHTML = Object.entries(SKINS).map(([k, v]) => `<button class="chip" data-v="${k}">${v.label}</button>`).join('');
 $$('#skinPresets .chip').forEach(b => b.onclick = () => { Object.assign(P, SKINS[b.dataset.v].p); pushHistory(); syncUI(); change('skin'); });
 $('#clays').innerHTML = Object.entries(CLAYS).map(([k, c]) => `<button class="chip" data-v="${k}">${c.name} · ${c.shrink}%</button>`).join('');
 $$('#clays .chip').forEach(b => b.onclick = () => { P.clay = b.dataset.v; P.shrink = CLAYS[P.clay].shrink; pushHistory(); syncUI(); applyLook(); if (view !== 'clay') setView('clay'); change('shrink'); });
-$('#fitGo').onclick = () => {
-  const want = clamp(+$('#fitLen').value || 0, 60, 600); if (!state || !want) return;
-  const cur = Math.max(...state.size); P.scale = clamp(Math.round(P.scale * want / cur), 20, 400); pushHistory(); syncUI(); change('scale');
-};
 $$('.tabs button').forEach(b => b.onclick = () => {
   $$('.tabs button').forEach(x => x.setAttribute('aria-selected', x === b)); $$('.pane').forEach(p => p.hidden = p.id !== 'pane-' + b.dataset.tab);
   if (b.dataset.tab === 'mold' && (view === 'clay' || view === 'ginger')) setView('undercut');
+  if (b.dataset.tab === 'hand') { if (view !== 'clay' && view !== 'ginger') setView('clay'); } else if (picked !== null) { picked = null; handUI(); show(); }
+  canvas.style.cursor = b.dataset.tab === 'hand' ? 'crosshair' : '';
   if (b.dataset.tab === 'cast' && P.detach === 'manual' && (view === 'clay' || view === 'ginger')) setView('pieces');
 });
 
@@ -1652,9 +1984,10 @@ function job(type, data) {
 // ---------- three.js stage ----------
 const canvas = $('#view'), renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1)); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .62;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x22201d);
 const envTex = new THREE.PMREMGenerator(renderer).fromScene(new THREE.RoomEnvironment(), .04).texture; scene.environment = envTex;
-const key = new THREE.DirectionalLight(0xfff4e6, .75); key.position.set(-1.2, -1.6, 2.4); scene.add(key);
+const key = new THREE.DirectionalLight(0xfff4e6, .75); key.position.set(-1.2, -1.6, 2.4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0006; key.shadow.normalBias = 1.2; key.shadow.radius = 5; scene.add(key); scene.add(key.target);
 const rim = new THREE.DirectionalLight(0xdfe8ff, .35); rim.position.set(1.5, 1.2, .6); scene.add(rim);
 const camera = new THREE.PerspectiveCamera(32, 1, 1, 20000); camera.up.set(0, 0, 1);
 const controls = new THREE.OrbitControls(camera, canvas); controls.enableDamping = true; controls.dampingFactor = .12;
@@ -1671,6 +2004,8 @@ const mats = {
   plaster: new THREE.MeshStandardMaterial({ color: 0xe3ddd0, roughness: .95, transparent: true, opacity: .38, side: THREE.DoubleSide, depthWrite: false }),
   parting: new THREE.LineBasicMaterial({ color: 0xff6a4d }),
 };
+renderer.localClippingEnabled = true; const CUT = new THREE.Plane(new THREE.Vector3(0, 0, 1), -.05);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.ShadowMaterial({ opacity: .17 })); floor.receiveShadow = true; scene.add(floor);
 const PIECE_COL = [0xd9d2c3, 0x6fb59c, 0xd49a2a, 0x7a9fd1, 0xc86a8a, 0x9a7ad1, 0x5fb0b8, 0xb5a040, 0xd47a52, 0x8bbf5a, 0xa0a0a0, 0x6a8a7a, 0xc0a0d0, 0x80c0c0, 0xe0b080, 0x9090d0, 0xb0d090];
 function resize() { const r = canvas.parentElement.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / Math.max(1, r.height); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(canvas.parentElement); resize();
@@ -1698,6 +2033,7 @@ const planKey = () => JSON.stringify(Object.fromEntries(Object.entries(P).filter
 const plansFor = det => P.detach === 'auto' && planCache.key === planKey() && JSON.stringify(planCache.det) === JSON.stringify(det) ? planCache.plans : undefined;
 const shapeKey = () => JSON.stringify(Object.fromEntries([...SHAPE_KEYS].map(k => [k, P[k]]).concat([['skinless', 1]])));
 function previewH(fine) {
+  if (isNew()) return fine ? clamp(P.height / 290, 0.8, 2.2) : clamp(P.height / 125, 1.6, 5);
   const S = RZ.skeleton(P); let mn = [1e9, 1e9], mx = [-1e9, -1e9];
   for (const l of S.lobes) l.pts.forEach((q, i) => { for (let k = 0; k < 2; k++) { mn[k] = Math.min(mn[k], q[k] - l.rad[i]); mx[k] = Math.max(mx[k], q[k] + l.rad[i]); } });
   let zmn = 1e9, zmx = -1e9; for (const l of S.lobes) l.pts.forEach(q => { zmn = Math.min(zmn, q[2]); zmx = Math.max(zmx, q[2]); });
@@ -1712,7 +2048,7 @@ function change(what, dragging) {
   dirty = true; if (!building) rebuild(false);
 }
 async function detachFor() {
-  if (P.detach === 'none') return [];
+  if (isNew() || P.detach === 'none') return [];
   if (P.detach === 'manual') return P.detachList || [];
   const k = planKey(); if (planCache.key === k) return planCache.det;
   $('#busy').hidden = false; $('#busy').textContent = 'Finding a mold for every piece…';
@@ -1745,15 +2081,17 @@ function show() {
     const mat = colors ? mats.vc : view === 'ginger' ? mats.ginger : view === 'lines' ? mats.lines : mats.clay;
     const mesh = new THREE.Mesh(geomFrom(u.mesh, colors), mat); mesh.userData.unit = ui;
     const off = (apart || view === 'pieces') && u.joint ? u.joint.n.map(v => v * 22) : [0, 0, 0];
-    mesh.position.set(...off);
+    mesh.position.set(...off); mesh.castShadow = mesh.receiveShadow = view !== 'lines' && view !== 'mold';
     group.add(mesh);
     if ((view === 'undercut' || view === 'mold' || view === 'pieces') && u.lines && u.lines.length) {
       const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(u.lines, 3));
       const ls = new THREE.LineSegments(lg, mats.parting); ls.position.copy(mesh.position); group.add(ls);
     }
   });
+  const show3 = isNew() && (view === 'clay' || view === 'ginger'); mats.clay.clippingPlanes = mats.ginger.clippingPlanes = show3 ? [CUT] : []; // the pour spare is not part of the finished piece
+  if (show3 && state.rod) { const o = new THREE.Mesh(new THREE.CircleGeometry(state.rod.R + .3, 48), new THREE.MeshStandardMaterial({ color: 0x1a120e, roughness: 1, side: THREE.DoubleSide })); o.position.z = .12; group.add(o); }
   if (view === 'mold') showMold();
-  state.size = [0, 1, 2].map(k => mx[k] - mn[k]); state.box = { mn, mx };
+  state.size = [0, 1, 2].map(k => mx[k] - (k === 2 && state.eng === 2 ? 0 : mn[k])); state.box = { mn, mx };
   // table under the hand
   const R = Math.max(state.size[0], state.size[1], state.size[2] * .6) * .9; table.scale.set(R, R, 1); table.position.set((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2] - .5);
   // lying hand: show it raised on its display rod
@@ -1761,15 +2099,21 @@ function show() {
   if (rd && (view === 'clay' || view === 'ginger' || view === 'lines')) {
     const drop = P.pose === 'stand' ? 45 : UP() ? 30 : Math.max(70, state.size[2] * 0.9), top = rd.zb + Math.max(10, rd.inside - 4), rr = UP() ? (P.rodD || 4) / 2 : Math.max(2, rd.R - 2.5);
     const rod = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, top - (mn[2] - drop), 32), new THREE.MeshStandardMaterial({ color: 0xb8913f, metalness: .9, roughness: .3 }));
-    rod.rotation.x = Math.PI / 2; rod.position.set(rd.x, rd.y, (top + mn[2] - drop) / 2); group.add(rod);
+    rod.castShadow = true; rod.rotation.x = Math.PI / 2; rod.position.set(rd.x, rd.y, (top + mn[2] - drop) / 2); group.add(rod);
     const cube = Math.max(45, Math.min(80, state.size[2] * 0.3)); // walnut block, like the photos
-    const foot = new THREE.Mesh(new THREE.BoxGeometry(cube, cube, cube), new THREE.MeshStandardMaterial({ color: 0x3a2418, roughness: .7 }));
-    foot.position.set(rd.x, rd.y, mn[2] - drop - cube / 2); group.add(foot);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(cube, cube, cube), new THREE.MeshStandardMaterial({ color: 0x24110a, roughness: .7, envMapIntensity: .35 }));
+    foot.position.set(rd.x, rd.y, mn[2] - drop - cube / 2); foot.castShadow = foot.receiveShadow = true; group.add(foot);
     table.position.z = mn[2] - drop - cube - .5; state.box = { mn: [mn[0], mn[1], mn[2] - drop - cube], mx };
   }
+  if (picked !== null) glow();
   if (firstShow) { firstShow = false; frame(); }
-  info(); legend(); tags();
+  floor.position.copy(table.position); floor.scale.set(table.scale.x * 6, table.scale.x * 6, 1);
+  placeLight(); info(); legend(); tags();
 }
+function placeLight() { // the key light follows the size of the piece, from the upper left as in the studio photos
+  const b = state.box, c = [0, 1, 2].map(k => (b.mn[k] + b.mx[k]) / 2), R = Math.max(...[0, 1, 2].map(k => b.mx[k] - b.mn[k])); key.target.position.set(...c); key.position.set(c[0] - R * 1.5, c[1] - R * 1.1, c[2] + R * 1.4); Object.assign(key.shadow.camera, { left: -R, right: R, top: R, bottom: -R, near: R * .3, far: R * 5 }); key.shadow.camera.updateProjectionMatrix();
+}
+function backdrop(v) { const photo = v === 'photo'; scene.background.set(photo ? 0xcb7a62 : 0x22201d); table.visible = !photo; floor.visible = photo; renderer.toneMappingExposure = photo ? .86 : .66; segSet('#back', v); try { localStorage.setItem('rhizoma-back', v); } catch (e) {} }
 function frame() {
   const b = state.box, c = new THREE.Vector3((b.mn[0] + b.mx[0]) / 2, (b.mn[1] + b.mx[1]) / 2, (b.mn[2] + b.mx[2]) / 2), upr = UP(), R = Math.max(b.mx[0] - b.mn[0], b.mx[1] - b.mn[1], b.mx[2] - b.mn[2]) * (upr ? .9 : .62);
   camera.position.set(c.x + R * .5, c.y - R * 2.6, c.z + R * (upr ? .7 : 1.8)); controls.target.copy(c); controls.update();
@@ -1786,20 +2130,17 @@ function undercutColors(u) { // per vertex: locked wins, then no-draft, else the
 function info() {
   const s = state.size, k = 100 / (100 - P.shrink), nP = state.units.length - 1;
   const lock = state.units.reduce((a, u) => Math.max(a, u.an.lockPct), 0);
-  $('#dims').innerHTML = `<b>${Math.round(s[0])} × ${Math.round(s[1])} × ${Math.round(s[2])} mm</b> fired<br>print ${Math.round(s[0] * k)} × ${Math.round(s[1] * k)} × ${Math.round(s[2] * k)} mm<br>${nP ? `body + ${nP} finger${nP > 1 ? 's' : ''}` : 'one piece'} · ${state.units.reduce((a, u) => a + u.an.parts, 0)} plaster parts · ${state.lobes.length} lobes`;
-  const bal = state.balance;
+  $('#dims').innerHTML = `<b>${Math.round(s[0])} × ${Math.round(s[1])} × ${Math.round(s[2])} mm</b> fired<br>print ${Math.round(s[0] * k)} × ${Math.round(s[1] * k)} × ${Math.round(s[2] * k)} mm<br>${nP ? `body + ${nP} finger${nP > 1 ? 's' : ''}` : 'one piece'} · ${state.units.reduce((a, u) => a + u.an.parts, 0)} plaster parts · ${state.lobes.length} ${state.eng === 2 ? 'fingers' : 'lobes'}`;
+  const bal = state.balance; $('#fingerNote').textContent = state.eng === 2 ? `${state.lobes.length} grown${state.lobes.length < P.lobes ? ', no room for more' : ''}` : '';
   $('#sizeNote').textContent = UP() ? `${Math.round(s[2])} mm tall, fired` : `${Math.round(Math.max(s[0], s[1]))} mm long, fired`;
   const rd = state.rod;
-  $('#rodMsgUp').innerHTML = UP() && rd ? `<div class="${rd.inside - 4 >= Math.max(40, P.pose === 'stand' ? P.rodIn || 0 : 0) ? 'ok' : 'warn'}">Display rod Ø${P.rodD || 8} mm: it goes into the pour hole (Ø${Math.round(rd.R * 2)} mm fired) ${P.pose === 'stand' ? 'at the lowest end' : 'in the middle of the base'} and straight up through the hollow for about ${Math.max(0, Math.round(rd.inside - 4))} mm before it reaches the inside wall (counting a 4 mm cast wall).${rd.inside >= 40 ? '' : ' That is short for a steady mount: try New hand (a lowest finger that rises more steeply gives the rod more room), or glue the rod.'} Fire the piece lying on its side (biscuit, no glaze), well supported.</div>` : '';
-  $('#rodMsg').innerHTML = !UP() ? (rd ? `<div class="${rd.off <= 6 ? 'ok' : 'warn'}">Rod hole Ø${Math.round(rd.R * 2)} mm (fired), ${rd.off <= 6 ? 'right under the centre of mass' : Math.round(rd.off) + ' mm from the centre of mass, the closest spot where the hand is thick enough for the hole'}. Use a rod up to about Ø${Math.max(4, Math.round(rd.R * 2 - 3))} mm. Inside, the rod can go up about ${Math.max(0, Math.round(rd.inside - 8))} mm before it touches the top wall (allowing for a 4 mm cast wall). ${rd.off <= 6 ? 'It balances on the rod; a little epoxy or a rubber sleeve holds it.' : 'Glue it to the rod, or try New hand for a better-balanced one.'}</div>` : '<div class="note">Choose "Underside, for a display rod" in the Casting tab to place the rod hole under the centre of mass.</div>') : '';
-  $('#balMsg').innerHTML = P.pose === 'stand' && bal && bal.trunk ? `<div class="${bal.ok ? 'ok' : 'warn'}">The centre of mass is ${Math.round(bal.comH)} mm up${bal.comOff < 1.5 ? ', right above the pour hole' : `, ${bal.comOff.toFixed(1)} mm off the axis`}${bal.tilt > 0.3 ? ` (the trunk leans ${bal.tilt.toFixed(1)}° to get there)` : ''}, so the piece balances on the rod.${bal.habit ? ` Character: ${bal.habit}.` : ''} The straight trunk is ${Math.round(bal.trunkH)} mm, ${Math.round(100 * bal.trunkH / bal.H)}% of the height.${bal.ok ? '' : ' Try New hand for a better balance.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : P.pose === 'stand' && bal ? `<div class="${bal.ok ? 'ok' : 'warn'}">The hand stands on edge on ${bal.bottom === 'root' ? 'the end of its first lobe' : 'the tip of a finger'}. It is turned so its centre of mass sits right above that point, ${Math.round(bal.comH)} mm up, so it balances on the rod.${bal.ok ? '' : ' Another part of the hand comes close to the bottom: try New hand.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : UP() && bal ? `<div class="${bal.ok ? 'ok' : 'warn'}">Stands on a Ø${Math.round(bal.baseR * 2)} mm flat base. The hand is tilted ${Math.round(bal.tilt)}° so its centre of mass sits right above the middle of the base, ${Math.round(bal.comH)} mm up.${bal.ok ? '' : ' This branching needed a big tilt: try New hand, or more lobes on the other side.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : '';
-  if (!$('#fitLen').value || document.activeElement !== $('#fitLen')) $('#fitLen').value = Math.round(Math.max(...s));
-  if (Math.max(...s) > 600) $('#sizeNote').innerHTML = '<span class="guess">over 600 mm</span>';
+  $('#rodMsgUp').innerHTML = UP() && rd ? `<div class="${rd.inside - 4 >= Math.max(40, P.pose === 'stand' ? P.rodIn || 0 : 0) ? 'ok' : 'warn'}">Display rod Ø${P.rodD || 8} mm: it goes into the pour hole (Ø${Math.round(rd.R * 2)} mm fired) ${P.pose === 'stand' ? 'at the foot' : 'in the middle of the base'} and straight up through the hollow for about ${Math.max(0, Math.round(rd.inside - 4))} mm before it reaches the inside wall (counting a 4 mm cast wall).${rd.inside >= 40 ? '' : ' That is short for a steady mount: try New hand (a lowest finger that rises more steeply gives the rod more room), or glue the rod.'} Fire the piece lying on its side (biscuit, no glaze), well supported.</div>` : '';
+  $('#balMsg').innerHTML = P.pose === 'stand' && bal && bal.trunk ? `<div class="${bal.ok ? 'ok' : 'warn'}">The centre of mass is ${Math.round(bal.comH)} mm up${bal.comOff < 1.5 ? ', right above the pour hole' : `, ${bal.comOff.toFixed(1)} mm off the axis`}${bal.tilt > 0.3 ? ` (the trunk leans ${bal.tilt.toFixed(1)}° to get there)` : ''}, ${bal.comOff < 3 ? 'so the piece balances on the rod' : 'so it will want to tip to that side unless the rod is held firmly'}.${bal.habit ? ` ${bal.habit}.` : ''} The central body is ${Math.round(bal.trunkH)} mm, ${Math.round(100 * bal.trunkH / bal.H)}% of the height.${bal.ok ? '' : ' Try New hand, or shorten the heavier side by hand.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : P.pose === 'stand' && bal ? `<div class="${bal.ok ? 'ok' : 'warn'}">The hand stands on edge on ${bal.bottom === 'root' ? 'the end of its first lobe' : 'the tip of a finger'}. It is turned so its centre of mass sits right above that point, ${Math.round(bal.comH)} mm up, so it balances on the rod.${bal.ok ? '' : ' Another part of the hand comes close to the bottom: try New hand.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : UP() && bal ? `<div class="${bal.ok ? 'ok' : 'warn'}">Stands on a Ø${Math.round(bal.baseR * 2)} mm flat base. The hand is tilted ${Math.round(bal.tilt)}° so its centre of mass sits right above the middle of the base, ${Math.round(bal.comH)} mm up.${bal.ok ? '' : ' This branching needed a big tilt: try New hand, or more lobes on the other side.'} <span class="guess">Mass from the solid shape; a slip-cast shell balances about the same.</span></div>` : '';
   // pieces list & mold table
   $('#pieceList').innerHTML = state.units.map((u, i) => `<div class="piece"><i style="background:#${PIECE_COL[i % PIECE_COL.length].toString(16).padStart(6, '0')}"></i><span>${i ? 'Finger ' + i : 'Body'} <small>· ${u.lobes.length} lobe${u.lobes.length > 1 ? 's' : ''}</small></span><small>${(u.volume / 1000).toFixed(0)} cm³ solid</small></div>`).join('');
   $('#moldTable tbody').innerHTML = state.units.map((u, i) => `<tr><td>${i ? 'Finger ' + i : 'Body'}</td><td>${u.an.parts}</td><td>${u.an.spots ? (u.an.spotArea < 100 ? Math.round(u.an.spotArea) + ' mm²' : u.an.lockPct.toFixed(1) + '%') : '0'}</td><td>${u.an.flatPct.toFixed(1)}%</td><td>${u.spare ? Math.round(u.spare.R * 2) + ' mm' : '–'}</td></tr>`).join('');
   const bad = state.units.filter(u => u.an.spots), n3 = state.units.filter(u => u.an.parts > 2).length;
-  $('#moldMsg').innerHTML = bad.length ? `<div class="warn">${bad.map(u => u.unit ? 'Finger ' + state.units.indexOf(u) : 'The body').join(', ')} still has ${bad.reduce((a, u) => a + u.an.spots, 0)} small locked spot${bad.reduce((a, u) => a + u.an.spots, 0) > 1 ? 's' : ''} (red in the Undercuts view). ${P.detach === 'auto' ? 'Try Up to 3 parts, turn on Mold-safe skin, or New hand.' : 'Switch Casting to Auto, or cast that finger separately.'}</div>` : `<div class="ok">No undercuts: every piece comes out of its mold (${state.units.length - n3} with 2 parts${n3 ? ', ' + n3 + ' with 3' : ''})${state.units.some(u => u.an.flatPct > 3) ? '. Amber areas have less than the minimum draft: they release, but slide along the plaster' : ''}.</div>`;
+  $('#moldMsg').innerHTML = bad.length ? state.eng === 2 ? `<div class="warn">${bad.length} spot still catches (red in the Undercuts view). Try New hand, or soften the skin there.</div>` : `<div class="warn">${bad.map(u => u.unit ? 'Finger ' + state.units.indexOf(u) : 'The body').join(', ')} still has ${bad.reduce((a, u) => a + u.an.spots, 0)} small locked spot${bad.reduce((a, u) => a + u.an.spots, 0) > 1 ? 's' : ''} (red in the Undercuts view). ${P.detach === 'auto' ? 'Try Up to 3 parts, turn on Mold-safe skin, or New hand.' : 'Switch Casting to Auto, or cast that finger separately.'}</div>` : `<div class="ok">No undercuts: every piece comes out of its mold (${state.units.length - n3} with 2 parts${n3 ? ', ' + n3 + ' with 3' : ''})${state.units.some(u => u.an.flatPct > 3) ? '. Amber areas have less than the minimum draft: they release, but slide along the plaster' : ''}.</div>`;
   updateDetachNote();
 }
 function updateDetachNote() {
@@ -1828,13 +2169,44 @@ function placeTags() {
 function setView(v) { if (v !== 'mold' && view === 'mold' && state) { moldCache.framed = null; frame(); } view = v; $$('#modes button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); if (state) show(); }
 $$('#modes button').forEach(b => b.onclick = () => setView(b.dataset.v));
 
+// ---------- work by hand ----------
+let tool = 'pick', picked = null, tab = 'shape';
+const TOOL_NOTE = { pick: 'Click a finger on the piece, then change it here. The hand is balanced over the rod again after each change.', swell: 'Click the skin to make it swell there.', press: 'Click the skin to press it in, as with a thumb.', bud: 'Click the skin to add a small bud.' };
+function handUI() {
+  segSet('#tool', tool); const n = (P.marks || []).length, e = Object.keys(P.edits || {}).length, on = isNew();
+  $('#toolNote').textContent = on ? TOOL_NOTE[tool] : 'Hand work needs the new generator. Grow a new hand first (Hand tab).'; $('#markBox').hidden = tool === 'pick' || tool === 'bud' || !on;
+  $('#handCount').textContent = n || e ? `${n} mark${n === 1 ? '' : 's'}, ${e} finger${e === 1 ? '' : 's'} changed.` : ''; $('#markUndo').disabled = !n; $('#handClear').disabled = !n && !e;
+  const box = $('#fingerBox'); if (tool !== 'pick' || picked === null || !on) { box.innerHTML = ''; return; }
+  const body = picked === 0, E = P.edits[picked] || {}, L = [['len', 'Length', .5, 1.6, .02, 1, v => pc(v)], ['girth', 'Thickness', .6, 1.5, .02, 1, v => pc(v)], ['turn', 'Turn', -60, 60, 1, 0, v => v + '°'], ['lean', 'Forward / back', -50, 50, 1, 0, v => v + '°']].filter(q => !body || q[0] === 'girth').filter(q => P.parting !== 'flat' || q[0] !== 'lean');
+  box.innerHTML = `<h3>${body ? 'Central body' : 'Finger ' + picked}</h3>` + L.map(([k, l, a, b, s, d, f]) => `<div class="row"><label for="e-${k}">${l}</label><input type="range" id="e-${k}" min="${a}" max="${b}" step="${s}" value="${E[k] ?? d}"><output>${f(E[k] ?? d)}</output></div>`).join('') + `<div class="btns"><button class="btn" id="eReset">Undo changes to it</button>${body ? '' : '<button class="btn" id="eOff">Take it off</button>'}</div>`;
+  for (const [k, , , , , , f] of L) { const i = $('#e-' + k); i.oninput = () => { i.nextElementSibling.textContent = f(+i.value); P.edits = { ...P.edits, [picked]: { ...P.edits[picked], [k]: k === 'lean' ? +i.value : +i.value } }; change('edits', true); }; i.onchange = () => { pushHistory(); handUI(); }; }
+  $('#eReset').onclick = () => { const q = { ...P.edits }; delete q[picked]; P.edits = q; pushHistory(); handUI(); change('edits'); };
+  if ($('#eOff')) $('#eOff').onclick = () => { P.edits = { ...P.edits, [picked]: { off: 1 } }; picked = null; pushHistory(); handUI(); change('edits'); };
+}
+function glow() { // the picked finger, tinted
+  const m = group.children.find(o => o.isMesh && o.userData.unit === 0), u = state.units[0]; if (!m || !u.owners || (view !== 'clay' && view !== 'ginger')) return; const c = new THREE.Color(CLAYS[P.clay].color), j = new THREE.Color(0x5fb59c), col = new Float32Array(u.owners.length * 3); for (let i = 0; i < u.owners.length; i++) { const q = u.owners[i] === picked ? j : c; col.set([q.r, q.g, q.b], 3 * i); } m.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3)); m.material = mats.vc;
+}
+$$('#tool button').forEach(b => b.onclick = () => { tool = b.dataset.v; if (tool !== 'pick') picked = null; handUI(); if (state) show(); });
+for (const [k, u] of [['mSize', ' mm'], ['mAmt', ' mm']]) $('#' + k).oninput = e => { $('#' + k + 'O').textContent = e.target.value + u; };
+$('#markUndo').onclick = () => { P.marks = P.marks.slice(0, -1); pushHistory(); handUI(); change('marks'); };
+$('#handClear').onclick = () => { P.marks = []; P.edits = {}; picked = null; pushHistory(); handUI(); change('edits'); };
+$$('#back button').forEach(b => b.onclick = () => backdrop(b.dataset.v));
+function handClick(hit) {
+  if (!isNew() || !state) return; const u = state.units[0], own = u.owners && u.owners[hit.face.a];
+  if (tool === 'pick') { picked = own >= 0 ? own : null; handUI(); show(); return; }
+  if (hit.point.z < 2) return; const s = +$('#mSize').value, a = +$('#mAmt').value, sc = P.height / 240, at = RZ.anchor2(P, [hit.point.x, hit.point.y, hit.point.z]);
+  P.marks = [...(P.marks || []), { ...at, r: tool === 'bud' ? 7.5 * sc : s, h: tool === 'press' ? -a : tool === 'bud' ? 5 * sc : a }]; pushHistory(); handUI(); change('marks');
+}
+
 // ---------- picking lobes to cast separately ----------
 const ray = new THREE.Raycaster(); let downAt = null;
 canvas.addEventListener('pointerdown', e => downAt = [e.clientX, e.clientY]);
 canvas.addEventListener('pointerup', e => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4 || view !== 'pieces' || !state) return;
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 4 || !state) return;
+  const byHand = !$('#pane-hand').hidden && (view === 'clay' || view === 'ginger'); if (view !== 'pieces' && !byHand) return;
   const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - r.left) / r.width * 2 - 1, y: -(e.clientY - r.top) / r.height * 2 + 1 }, camera);
   const hit = ray.intersectObjects(group.children.filter(o => o.isMesh))[0]; if (!hit) return;
+  if (byHand) { if (hit.object.userData.unit === 0) handClick(hit); return; }
   const u = state.units[hit.object.userData.unit], own = u.owners && u.owners[hit.face.a];
   if (own === undefined || own < 0) return;
   if (own === 0) { $('#legend').innerHTML = 'The first lobe (with the pour hole) is always part of the body.'; return; }
@@ -1882,7 +2254,7 @@ function thumb(B) {
   const g = new THREE.Group(); sc.add(g); let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (const u of B.units) { g.add(new THREE.Mesh(geomFrom(u.mesh), mats.clay)); const p = u.mesh.positions; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], p[i + k]); mx[k] = Math.max(mx[k], p[i + k]); } }
   const c = new THREE.Vector3((mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2), R = Math.max(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) * .62, upr = UP();
-  const cam = new THREE.PerspectiveCamera(32, 400 / 320, 1, 20000); cam.up.set(0, 0, 1); cam.position.set(c.x + R * .55, c.y - R * 2.4, c.z + R * (upr ? .7 : 1.6)); cam.lookAt(c);
+  const cam = new THREE.PerspectiveCamera(32, 400 / 320, 1, 20000); cam.up.set(0, 0, 1); cam.position.set(c.x + R * .7, c.y - R * 3.05, c.z + R * (upr ? .6 : 2)); cam.lookAt(c);
   thumbR.render(sc, cam); g.traverse(o => o.geometry && o.geometry.dispose());
   return thumbR.domElement.toDataURL('image/jpeg', .85);
 }
@@ -1890,7 +2262,7 @@ async function makeSeries() {
   const base = { ...P }, grid = $('#serGrid'); $('#serBase').textContent = base.name;
   SER.items = Array.from({ length: 6 }, (_, i) => RZ.vary(base, { series: SER.num, index: i, strength: SER.strength, vary: SER.vary }));
   grid.innerHTML = SER.items.map((p, i) => `<button class="vcard" data-i="${i}"><div class="ph">Growing…</div><div class="cap"><span>${p.variation.code}</span><span>${p.lobes} lobes</span></div></button>`).join('');
-  $$('#serGrid .vcard').forEach(b => b.onclick = () => { const p = SER.items[+b.dataset.i]; P = { ...p, detachList: [], detach: P.detach === 'manual' ? 'auto' : P.detach }; pushHistory(); syncUI(); change('all'); });
+  $$('#serGrid .vcard').forEach(b => b.onclick = () => { const p = SER.items[+b.dataset.i]; P = { ...p, detachList: [], edits: {}, marks: [], detach: P.detach === 'manual' ? 'auto' : P.detach }; pushHistory(); syncUI(); change('all'); });
   for (let i = 0; i < 6; i++) {
     const p = SER.items[i]; if ($('#serGrid') !== grid) return;
     const B = await job('build', { p, det: [], h: 2.4, opt: {} });
@@ -1901,9 +2273,9 @@ async function makeSeries() {
 // ---------- library ----------
 const LK = 'rhizoma-library-v1';
 const libGet = () => { try { return JSON.parse(localStorage.getItem(LK) || '[]'); } catch (e) { return []; } };
-function libShow() { const L = libGet(); $('#lib').innerHTML = L.length ? L.map((it, i) => `<div><span>${it.params.name}</span><button data-o="${i}">Open</button><button data-d="${i}">Delete</button></div>`).join('') : '<p class="note">Nothing saved yet.</p>'; $$('#lib [data-o]').forEach(b => b.onclick = () => { P = { ...RZ.DEFAULTS, ...libGet()[+b.dataset.o].params }; pushHistory(); syncUI(); change('all'); }); $$('#lib [data-d]').forEach(b => b.onclick = () => { const L = libGet(); L.splice(+b.dataset.d, 1); localStorage.setItem(LK, JSON.stringify(L)); libShow(); }); }
+function libShow() { const L = libGet(); $('#lib').innerHTML = L.length ? L.map((it, i) => `<div><span>${it.params.name}</span><button data-o="${i}">Open</button><button data-d="${i}">Delete</button></div>`).join('') : '<p class="note">Nothing saved yet.</p>'; $$('#lib [data-o]').forEach(b => b.onclick = () => { P = opened(libGet()[+b.dataset.o].params); pushHistory(); syncUI(); change('all'); }); $$('#lib [data-d]').forEach(b => b.onclick = () => { const L = libGet(); L.splice(+b.dataset.d, 1); localStorage.setItem(LK, JSON.stringify(L)); libShow(); }); }
 $('#libSave').onclick = () => { const L = libGet(); L.unshift({ params: { ...P }, at: Date.now() }); try { localStorage.setItem(LK, JSON.stringify(L.slice(0, 60))); } catch (e) {} libShow(); };
-$('#libFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j.params) throw 0; P = { ...RZ.DEFAULTS, ...j.params }; pushHistory(); syncUI(); change('all'); } catch (er) { $('#lib').insertAdjacentHTML('afterbegin', '<div class="warn">That file is not a Rhizoma settings file.</div>'); } e.target.value = ''; };
+$('#libFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j.params) throw 0; P = opened(j.params); pushHistory(); syncUI(); change('all'); } catch (er) { $('#lib').insertAdjacentHTML('afterbegin', '<div class="warn">That file is not a Rhizoma settings file.</div>'); } e.target.value = ''; };
 libShow();
 
 // ---------- print weight & cost (shared module, see /mnt/project-files/costcalc) ----------
@@ -2010,8 +2382,9 @@ function readme(B, sum, names) {
   t += `PIECES\n`;
   B.units.forEach((u, i) => { t += `- ${names[i]}: ${u.lobes.length} lobe(s), pour hole Ø${u.spare ? (u.spare.R * 2).toFixed(0) : '-'} mm fired, ${u.an.spots ? u.an.spots + ' small locked spot(s), ' + Math.round(u.an.spotArea) + ' mm2' : 'no undercuts'} in a ${u.an.parts}-part mold.\n`; });
   t += `\nPOUR SPARES\nEach print has a cylinder (the pour spare) on a flat face. ${UP() ? "The body's spare stands in the middle of the flat base." : P.pour === 'cut' ? "The body's spare sits in the cut end at the base of the hand." : "The body's spare goes down through the underside."} The fingers' spares sit on their joint faces.\n${P.ridges !== false ? 'The small ridges along each spare mark where the mold parts meet (one ridge per seam, so 2 or 3): build the clay bed up to the tip of a ridge, then follow the parting line around the piece (red line in the mold-lines picture).\n' : ''}`;
+  if (isNew()) t += P.parting === 'flat' ? '' : `\nPARTING LINE\nTwo halves, front and back, pulled straight apart. The parting line runs along the middle of every finger and moves gently forward and back with them (red line in the mold-lines picture). Lay the print on its back, bed it in clay up to that line, pour the first half, turn it over, take the clay off, pour the second half. Nothing hooks: what would have caught was filled in the form itself.\n`;
   if (P.parting === 'flat' && P.pose === 'stand') t += `\nSTRAIGHT CUT\nThe body mold is cut along ONE flat plane: the plane of the hand, through the middle of the pour spare (the red line in the mold-lines picture is straight). Lay the print flat, bed it in clay exactly up to that line, pour the first half, turn it over, pour the second half.\n`;
-  t += `\nMOLDS\n2 or 3 parts per piece (see above), with no undercuts: every part is pulled straight out across the pour spare, in the directions shown in the mold-lines picture (colours = parts). ${UP() ? 'The body is molded standing on its flat base, with the pour hole in the base.' : 'The body is molded lying down.'} Make the parts one at a time: bed the piece in clay up to the parting line of the first part, pour, then remove the clay and continue with the next part. Plaster walls ${P.plasterWall} mm. Specks smaller than about 2 x 2 mm, where the mesh meets a sharp inside corner, are not counted as undercuts.\n`;
+  t += isNew() ? `\nMOLDS\n2 parts. Plaster walls ${P.plasterWall} mm. The pour hole is in the foot: pour with the piece upside down.\n` : `\nMOLDS\n2 or 3 parts per piece (see above), with no undercuts: every part is pulled straight out across the pour spare, in the directions shown in the mold-lines picture (colours = parts). ${UP() ? 'The body is molded standing on its flat base, with the pour hole in the base.' : 'The body is molded lying down.'} Make the parts one at a time: bed the piece in clay up to the parting line of the first part, pour, then remove the clay and continue with the next part. Plaster walls ${P.plasterWall} mm. Specks smaller than about 2 x 2 mm, where the mesh meets a sharp inside corner, are not counted as undercuts.\n`;
   if (B.units.length > 1) t += `\nJOINING\nAt leather-hard, score and slip the flat faces and press each finger onto its seat on the body (numbers in the mold-lines picture). The finger's pour hole lies on the joint: pierce a small vent through the body's seat first, so the hollow finger can breathe in the kiln. Cut the spares off before joining.\n`;
   if (UP() && B.rod) t += `\nDISPLAY ROD\nThe pour hole ${P.pose === 'stand' ? 'at the lowest end' : 'in the middle of the flat base'} (Ø${Math.round(B.rod.R * 2)} mm fired) takes the Ø${P.rodD || 8} mm display rod. The rod can go straight up about ${Math.max(0, Math.round(B.rod.inside - 4))} mm inside (with a 4 mm cast wall). The centre of mass sits right above the hole, so the piece balances upright on the rod.\n`;
   if (!UP() && B.rod) t += `\nDISPLAY ROD\nThe pour hole (Ø${Math.round(B.rod.R * 2)} mm fired) is on the underside and goes straight up, ${B.rod.off <= 6 ? 'right below the centre of mass' : Math.round(B.rod.off) + ' mm from the centre of mass (the closest spot thick enough for the hole)'}. A metal rod up to about Ø${Math.max(4, Math.round(B.rod.R * 2 - 3))} mm slides in and can go up about ${Math.max(0, Math.round(B.rod.inside - 8))} mm inside. Fix it with a little epoxy or a rubber sleeve.\n`;
@@ -2076,8 +2449,9 @@ async function pictures(B, base, names) {
 
 // ---------- loop ----------
 function loop() { requestAnimationFrame(loop); controls.update(); placeTags(); renderer.render(scene, camera); }
+let back0 = 'photo'; try { back0 = localStorage.getItem('rhizoma-back') || 'photo'; } catch (e) {} backdrop(back0);
 applyLook(); syncUI(); pushHistory(); loop(); change('all');
-window.__rz = { get mold() { return moldCache; }, group, get state() { return state; }, get P() { return P; }, setView, change };
+window.__rz = { pick: i => { picked = i; handUI(); show(); }, handClick, setTool: t => { tool = t; handUI(); }, get mold() { return moldCache; }, group, get state() { return state; }, get P() { return P; }, setView, change };
 
 </script>
 </body>
