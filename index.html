@@ -1919,7 +1919,7 @@ function syncUI() {
   $('#safeSkin').checked = P.safeSkin !== false; $('#ridges').checked = P.ridges !== false; const nw = isNew();
   $$('.v2').forEach(e => e.hidden = !nw); $('#oldBox').hidden = nw; $('#safeRow').hidden = nw; $('#detachBox').hidden = nw; $('#modes [data-v=pieces]').hidden = nw; { const s = $('#s-scallop'); if (s) s.closest('.row').hidden = nw ? false : true; }
   if (nw && view === 'pieces') setView('clay');
-  $$('#habit .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.habit)); $('#habitNote').textContent = P.habit === 'auto' ? `By seed: every new seed can hold itself differently. This one: ${RZ.HABITS2[RZ.autoHabit(P.seed)].label}.` : HABIT_NOTE[P.habit] || '';
+  $$('#habit .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === P.habit)); $('#habitNote').textContent = P.habit === 'auto' ? `By seed: New hand mostly grows Crown, Gnarled and Candelabra, now and then another. This one: ${RZ.HABITS2[RZ.autoHabit(P.seed)].label}.` : HABIT_NOTE[P.habit] || '';
   if (P.pose === 'lie') P.pose = 'stand';
   $('#pourBox').hidden = UP(); $('#restBox').hidden = UP(); handUI();
   segSet('#parting', P.parting || 'free'); segSet('#finish', P.finish); segSet('#detach', P.detach); segSet('#pour', P.pour); segSet('#exRes', String(P.exRes || '0.75'));
@@ -1944,7 +1944,10 @@ $('#safeSkin').onchange = e => { P.safeSkin = e.target.checked; pushHistory(); c
 $('#ridges').onchange = e => { P.ridges = e.target.checked; pushHistory(); change('ridges'); };
 $('#name').oninput = e => { P.name = e.target.value; };
 $('#seed').onchange = e => { P.seed = clamp(Math.round(+e.target.value || 1), 1, 99999); fresh(); pushHistory(); syncUI(); change('seed'); };
-$('#newHand').onclick = () => { P.seed = 1 + Math.floor(Math.random() * 99990); fresh(); pushHistory(); syncUI(); change('seed'); };
+// New hand leans toward the hands the artist picked (seeds 2, 74, 207, 214): a clear body with full arms rising around it. A seed always keeps its own hand.
+const LEAN = { crown: .3, gnarled: .25, candelabra: .25, dancer: .08, pagoda: .06, reaching: .03, figure: .015, embrace: .015 };
+function freshSeed() { const any = () => 1 + Math.floor(Math.random() * 99990); if (!isNew() || P.habit !== 'auto') return any(); let u = Math.random(), want = 'crown'; for (const k in LEAN) { u -= LEAN[k]; if (u <= 0) { want = k; break; } } for (let i = 0; i < 400; i++) { const q = any(); if (RZ.autoHabit(q) === want) return q; } return any(); }
+$('#newHand').onclick = () => { P.seed = freshSeed(); fresh(); pushHistory(); syncUI(); change('seed'); };
 $('#presets').innerHTML = Object.entries(PRESETS).map(([k, v]) => `<button class="chip" data-v="${k}">${v.label}</button>`).join('');
 $$('#presets .chip').forEach(b => b.onclick = () => { for (const k of PRESET_BASE) P[k] = D2[k]; Object.assign(P, PRESETS[b.dataset.v].p); fresh(); pushHistory(); syncUI(); change('all'); });
 $('#skinPresets').innerHTML = Object.entries(SKINS).map(([k, v]) => `<button class="chip" data-v="${k}">${v.label}</button>`).join('');
