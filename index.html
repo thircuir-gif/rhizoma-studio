@@ -1487,7 +1487,8 @@ const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; retu
 const DEFAULTS2 = {
   eng: 2, height: 240, spareD: 18, habit: 'auto', lobes: 7, girth: 1, contrast: 0.6, pinch: 0.6, sky: 0.7, gesture: 0.6, lean: 0.75, thick: 0.8, open: 6, nubs: 0.55, trunkVar: 0.7, blend: 7, cutEnds: 0.3,
   parting: 'free', moldMax: 2, detach: 'none', edits: {}, marks: [],
-  ringSp: 15, ringDepth: 0.65, ringW: 1.5, ringTilt: 0.5, ringRag: 0.5, scallop: 0.6, wrinkle: 0.2, lumps: 1.3, dots: 0.5, scarDepth: 1.3,
+  ringSp: 15, ringDepth: 0.65, ringW: 1.5, ringTilt: 0.5, ringRag: 0.5, scallop: 0.6, wrinkle: 0.3, lumps: 1.3, dots: 0.6, scarDepth: 1.3,
+  natural: 1, // how much a hand looks dug up rather than drawn. Designs saved before 2026-12-24 open with 0
 };
 
 // ---------- silhouettes: radius along a limb, as shares of its widest radius ----------
@@ -1604,6 +1605,38 @@ function compose(p, attempt, draft) {
   all.forEach((l, i) => l.id = i);
   return { p, key, all, trunk, got, want, H, S, tk, RT };
 }
+// what soil and handling do to a hand: necks fill up, volumes turn lumpy and a little flat, side shoots leave blunt stubs, an arm or two is snapped
+function nature(C, p) {
+  const A = p.natural; if (!(A > 0)) return C; const R = rng(p.seed * 31 + 9), v = (a, b) => a + (b - a) * R(), pm = a => a * (R() * 2 - 1), S = C.S, limbs = C.all.filter(l => !l.nub && !l.bump), flat = p.parting === 'flat';
+  for (const l of limbs) {
+    const n = l.pts.length, W = Math.max(...l.rad), h = l.host, L = l.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - l.pts[i - 1][0], q[1] - l.pts[i - 1][1], q[2] - l.pts[i - 1][2]) : 0, 0); let hr = W; if (h) { let b = 1e9; h.pts.forEach((q, i) => { const d = Math.hypot(q[0] - l.pts[0][0], q[2] - l.pts[0][2]); if (d < b) { b = d; hr = h.rad[i]; } }); }
+    // necks: no pinch deeper than a third, and a broad foot where an arm leaves its host
+    const m = l.rad.map((_, i) => { let q = 0; for (let j = 0; j < n; j++) q = Math.max(q, l.rad[j] * (1 - 0.95 * Math.abs(i - j) / n)); return q; });
+    l.rad = l.rad.map((r, i) => { const t = i / (n - 1), foot = l.trunk ? 0 : Math.min(W, hr * 1.05) * lerp(1.02, 0.66, sstep(0, 0.45, t)); return lerp(r, Math.max(lerp(r, m[i], 0.5), foot), A); });
+    // uneven volumes: every stretch between two old leaves has its own width and sits a little off the line
+    const K = Math.max(3, Math.round(L / (19 * S))), a = [], b = [], c = []; for (let k = 0; k <= K; k++) { a.push(pm(0.12)); b.push((k % 2 ? 1 : -1) * v(0.02, 0.17)); c.push(flat ? 0 : pm(0.1)); } const at = (Q, t) => { const f = t * K, i = Math.min(K - 1, Math.floor(f)); return lerp(Q[i], Q[i + 1], sstep(0, 1, f - i)); };
+    const r0 = l.rad.slice(), P0 = l.pts.map(q => q.slice()); l.rad = r0.map((r, i) => r * (1 + A * at(a, i / (n - 1)) * (l.trunk && P0[i][2] < p.rodIn ? 0.5 : 1)));
+    l.pts = P0.map((q, i) => { const t = i / (n - 1), e = P0[Math.min(n - 1, i + 1)], f = P0[Math.max(0, i - 1)], x = e[0] - f[0], z = e[2] - f[2], w = Math.hypot(x, z) || 1, g = A * r0[i] * sstep(0, 0.2, t) * (l.trunk ? (q[2] < p.rodIn + 8 ? 0.35 : 0.9) : 1), d = at(b, t) * g; return [q[0] + z / w * d, q[1] + at(c, t) * g, q[2] - x / w * d]; });
+    l.dep *= lerp(1, l.trunk ? 0.97 : v(0.76, 0.96), A);
+  }
+  // an arm passing just in front of another part would be tied to it by a thin wall of clay: it moves aside, or tucks right in
+  for (const l of limbs) { if (l.trunk || l.kids.some(k => !k.nub && !k.bump)) continue; const n = l.pts.length, need = new Float32Array(n); for (const o of limbs) { if (o === l || o === l.host) continue; for (let i = Math.round(n * 0.3); i < n; i++) o.pts.forEach((w, j) => { const q = l.pts[i], d = Math.hypot(q[0] - w[0], q[2] - w[2]), gap = d - l.rad[i] - o.rad[j], dy = Math.abs(q[1] - w[1]) - 0.75 * (l.rad[i] + o.rad[j]); if (gap < 5 * S && dy > 0 && gap > -0.8 * l.rad[i]) { const m = (5 * S - gap) * (Math.sign(q[0] - w[0]) || 1); if (Math.abs(m) > Math.abs(need[i])) need[i] = m; } }); }
+    if (need.some(v => v)) { let far = 0; for (const v of need) if (Math.abs(v) > Math.abs(far)) far = v; const first = need.findIndex(v => Math.abs(v) > 0.3 * Math.abs(far)), t0 = Math.max(4, first); l.pts = l.pts.map((q, i) => [q[0] + clamp(far, -0.09 * C.H, 0.09 * C.H) * sstep(0.1, 1, i / t0), q[1], q[2]]); } }
+  // blunt stubs of side shoots, on alternate edges
+  const extra = []; let sd = R() < 0.5 ? 1 : -1;
+  for (const l of limbs) { const n = l.pts.length, L = l.pts.reduce((a, q, i) => i ? a + Math.hypot(q[0] - l.pts[i - 1][0], q[2] - l.pts[i - 1][2]) : 0, 0), num = Math.round(A * p.nubs * 1.1 * L / (34 * S) * v(0.6, 1.3)); for (let k = 0; k < num; k++) {
+    const i = Math.round(clamp((k + v(0.3, 1)) / num, l.trunk ? 0.12 : 0.3, 0.97) * (n - 1)), q = l.pts[i], f = l.pts[Math.max(0, i - 1)], e = l.pts[Math.min(n - 1, i + 1)], ta = Math.atan2(e[0] - f[0], e[2] - f[2]), r = l.rad[i]; sd = -sd; if (q[2] < 16 * S) continue; const dir = ta + sd * v(55, 95) * DEG, y = flat ? 0 : pm(0.75), rr = r * v(0.26, 0.46), Lb = r * v(0.4, 0.62), b = { pts: [], rad: [], bump: true, stub: true, dep: 1, host: l, kids: [], gen: 9, end: 'round', side: sd };
+    for (let j = 0; j < 6; j++) { const u = r * 0.5 + Lb * j / 5; b.pts.push([q[0] + Math.sin(dir) * u, q[1] + y * u * 0.8, q[2] + Math.cos(dir) * u + 0.1 * u]); b.rad.push(rr * lerp(1.25, 0.86, j / 5)); }
+    if (limbs.some(o => o !== l && o.pts.some((w, j) => { const e = b.pts[5], d = Math.hypot(w[0] - e[0], (w[1] - e[1]) * 0.5, w[2] - e[2]) - o.rad[j] - b.rad[5]; return d < 9 * S; }))) continue; extra.push(b); } }
+  // snapped ends: the biggest free arms are the ones that break
+  const free = limbs.filter(l => !l.trunk && !l.kids.some(k => { const e = l.pts[l.pts.length - 1]; return Math.hypot(k.pts[0][0] - e[0], k.pts[0][2] - e[2]) < l.W * 0.6 || Math.hypot(k.pts[0][0] - e[0], k.pts[0][2] - e[2]) < 16 * S; })).map(l => ({ l, k: Math.max(...l.rad) * v(0.6, 1.4) })).sort((a, b) => b.k - a.k).map(q => q.l), many = p.cutEnds <= 0 ? 0 : 1 + (R() < 0.35 + p.cutEnds ? 1 : 0) + (R() < p.cutEnds - 0.4 ? 1 : 0);
+  const snapped = free.slice(0, many); if (many && !free.length) snapped.push(C.trunk);
+  for (const l of snapped) { const keep = Math.round(l.pts.length * v(0.84, 0.94)); l.pts = l.pts.slice(0, keep); l.rad = l.rad.slice(0, keep); const w0 = l.rad[Math.round(keep * 0.72)]; l.rad = l.rad.map((q, i) => { const u = sstep(0.72, 1, i / (keep - 1)); return lerp(q, Math.min(q, w0 * lerp(1, 0.94, u)), u); }); l.end = 'snap'; l.jag = [pm(0.2), v(0.1, 0.2), R() < 0.5 ? -1 : 1, v(-0.35, 0.35)]; }
+  const cut = k => { const l = k.host; if (!l || l.end !== 'snap' || !(k.nub || k.bump)) return false; const n = l.pts.length, q = l.pts[n - 1], f = l.pts[n - 3], T = [0, 1, 2].map(j => q[j] - f[j]), w = Math.hypot(...T); return k.pts.some((e, i) => (e[0] - q[0]) * T[0] / w + (e[1] - q[1]) * T[1] / w + (e[2] - q[2]) * T[2] / w + k.rad[i] > l.rad[n - 1] * -0.1); };
+  // a bud that reaches over to a neighbour would cast as a thin bridge that snaps
+  const gapTo = (o, q, r) => { let m = 1e9; o.pts.forEach((w, j) => m = Math.min(m, Math.hypot(w[0] - q[0], w[2] - q[2]) - o.rad[j] - r)); return m; }, bridge = k => (k.nub || k.bump) && C.all.concat(extra).some(o => o !== k && o !== k.host && o.host !== k.host && !(o.host && o.host === k) && !(o.nub) && gapTo(o, k.pts[0], 0) > 4 * S && gapTo(o, k.pts[k.pts.length - 1], k.rad[k.rad.length - 1]) < 7 * S);
+  C.all = C.all.concat(extra).filter(k => !cut(k) && !bridge(k)); let id = Math.max(...C.all.filter(l => l.id !== undefined).map(l => l.id)); for (const l of C.all) if (l.id === undefined) l.id = ++id; return C;
+}
 function edit(C, p) { // what the user changed on single fingers: longer, thicker, turned, brought forward, taken off
   const E = p.edits || {}, gone = new Set(); if (!Object.keys(E).length) return C;
   const move = (l, f) => { l.pts = l.pts.map(f); for (const k of C.all) if (k.host === l) move(k, f); };
@@ -1649,11 +1682,11 @@ function calmLine(m, L) {
   const o = new Float32Array(L.length * 3); L.forEach((a, i) => { o[3 * i] = P[3 * a]; o[3 * i + 1] = Y.get(a); o[3 * i + 2] = P[3 * a + 2]; }); return o;
 }
 let KEPT = { k: '', v: null };
-const FORM = ['seed', 'height', 'habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'cutEnds', 'parting', 'rodIn', 'rodD', 'edits', 'spareD'];
+const FORM = ['seed', 'height', 'habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'cutEnds', 'parting', 'rodIn', 'rodD', 'edits', 'spareD', 'natural'];
 function hand(p0) {
   const p = { ...RZ.DEFAULTS, ...DEFAULTS2, ...p0 }, key = JSON.stringify(FORM.map(k => p[k])); if (KEPT.k === key) return KEPT.v;
   let best = null, at = 0; const bare0 = { ...p, edits: {} }, tries = p.lobes > 14 ? 36 : 60; for (let k = 0; k < tries; k++) { const C = poise(compose(p, k, true), bare0), s = judge(C); if (!best || s < best.s) { best = { s, C }; at = k; } }
-  let C = compose(p, at); C = poise(edit(C, p), p); judge(C); C.score = best.s; C.attempt = at;
+  let C = compose(p, at); C = poise(edit(nature(C, p), p), p); judge(C); C.score = best.s; C.attempt = at;
   // scale so the finished height is what was asked
   KEPT = { k: key, v: C }; return C;
 }
@@ -1662,7 +1695,7 @@ function hand(p0) {
 function solid(p0) {
   const p = { ...RZ.DEFAULTS, ...DEFAULTS2, ...p0 }, C = hand(p), S = C.S, B = 12, bin = new Map(), pad = 9, sd = (p.seed | 0) * 13 % 9973;
   const segs = []; C.all.forEach((l, li) => { for (let i = 0; i < l.pts.length - 1; i++) segs.push([li, i]);
-    if (l.nub || l.bump) return; const R = rng(l.id * 77 + p.seed * 3 + 5), rings = []; let s = l.trunk ? 5 : l.host ? 6 : 3; const end = l.L + l.rad[l.rad.length - 1] * 0.85; while (s < end) { const near = 1 - 0.45 * sstep(0.62, 1, s / end); rings.push({ s, a: 0.45 + 0.75 * R(), t1: (R() - 0.5) * 2, ph: R() * TAU, w: 0.8 + 0.5 * R() }); s += p.ringSp * near * (0.55 + 0.95 * R()); } l.rings = rings; });
+    l.at = li; if (l.nub || l.bump) return; const R = rng(l.id * 77 + p.seed * 3 + 5), rings = []; let s = l.trunk ? 5 : l.host ? 6 : 3; const end = l.L + l.rad[l.rad.length - 1] * 0.85; while (s < end && p.natural > 0) { const A = p.natural, k = R(), kind = k < 0.28 ? 0 : k < 0.62 ? 2 : 1, near = lerp(1, lerp(1.5, 0.34, sstep(0.25, 0.95, s / end)), A); rings.push({ s, a: kind === 0 ? 0.1 + 0.15 * R() : kind === 2 ? 0.15 + 0.2 * R() : 0.45 + 0.75 * R(), st: kind === 2 ? A * (0.8 + 1.1 * R()) : kind === 1 ? A * 0.35 * R() : 0, t1: (R() - 0.5) * 3.4, ph: R() * TAU, w: 0.6 + 0.8 * R(), c: R() * TAU, arc: R() < 0.55 ? A * (0.4 + 0.6 * R()) : 0 }); s += p.ringSp * near * (0.3 + 1.4 * R()); } while (s < end) { const near = 1 - 0.45 * sstep(0.62, 1, s / end); rings.push({ s, a: 0.45 + 0.75 * R(), t1: (R() - 0.5) * 2, ph: R() * TAU, w: 0.8 + 0.5 * R() }); s += p.ringSp * near * (0.55 + 0.95 * R()); } l.rings = rings; });
   segs.forEach(([li, i], n) => { const l = C.all[li], a = l.pts[i], b = l.pts[i + 1], r = Math.max(l.rad[i], l.rad[i + 1]) + pad, lo = [0, 1, 2].map(k => Math.floor((Math.min(a[k], b[k]) - r) / B)), hi = [0, 1, 2].map(k => Math.floor((Math.max(a[k], b[k]) + r) / B)); for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) { const k = ((x + 512) * 1024 + y + 512) * 1024 + z + 512; let e = bin.get(k); if (!e) bin.set(k, e = []); e.push(n); } });
   const SLIT = 4.5, kb = p.blend * Math.min(1.3, S), I = { li: 0, s: 0, u: 0, v: 0, r: 1, best: 0, sec: 0, cap: 0 };
   const bare = (x, y, z, info) => {
@@ -1671,9 +1704,10 @@ function solid(p0) {
     for (let e = 0; e <= l.length; e++) {
       const g = e < l.length ? segs[l[e]] : null;
       if (!g || g[0] !== cur) {
-        if (cur >= 0) { const L = C.all[cur]; if (L.end === 'scar') { const n = L.pts.length - 1, q = L.pts[n], T = L.tan[n], j1 = 0.55 * (hash(cur, sd, 3) - 0.5) * 2, NN = L.N[n], a = ((x - q[0]) * (T[0] + NN[0] * j1) + (y - q[1]) * T[1] + (z - q[2]) * (T[2] + NN[2] * j1)) / Math.sqrt(1 + j1 * j1) - L.rad[n] * 0.42; if (a > -9) { const rough = p.scarDepth * (0.9 * vnoise(x / 4.2, y / 4.2, z / 4.2, sd + cur) + 1.3 * vnoise(x / 11, y / 11, z / 11, sd + cur + 1)); dd = smax(dd, a + rough, 8); } }
+        if (cur >= 0) { const L = C.all[cur]; let fc = 0; if (L.end === 'snap') { const n = L.pts.length - 1, q = L.pts[n], T = L.tan[n], NN = L.N[n], R0 = L.rad[n], J = L.jag, X = x - q[0], Y = y - q[1], Z = z - q[2], u = X * NN[0] + Z * NN[2], k = Math.sqrt(1 + J[0] * J[0]); let a = (X * (T[0] + NN[0] * J[0]) + Y * T[1] + Z * (T[2] + NN[2] * J[0])) / k + 0.1 * R0; if (a > -9) { // a flat torn face: a little roofed towards the parting so it leaves the mold, with stringy fibres, the ring of the core and a torn lip
+            const rr = Math.hypot(u / R0, Y / (L.rb[n] || R0)); a += J[1] * Math.abs(Y) + 0.8 * vnoise(u / 1.7, Y / 11, 1.5, sd + cur + 40) + 1.05 * vnoise(u / 6, Y / 8, 2.5, sd + cur + 41) + 1.1 * sstep(-0.6, 0.6, (u * J[2] / R0 - J[3]) * 6 + 1.2 * vnoise(u / 4, Y / 5, 0, sd + cur + 42)) + 0.8 * G((rr - 0.74) / 0.05) - 0.8 * G((rr - 0.97) / 0.07); const d0 = dd; dd = smax(dd, a, 2.4); if (a > d0 - 0.4) fc = 1; } } if (L.end === 'scar') { const n = L.pts.length - 1, q = L.pts[n], T = L.tan[n], j1 = 0.55 * (hash(cur, sd, 3) - 0.5) * 2, NN = L.N[n], a = ((x - q[0]) * (T[0] + NN[0] * j1) + (y - q[1]) * T[1] + (z - q[2]) * (T[2] + NN[2] * j1)) / Math.sqrt(1 + j1 * j1) - L.rad[n] * 0.42; if (a > -9) { const rough = p.scarDepth * (0.9 * vnoise(x / 4.2, y / 4.2, z / 4.2, sd + cur) + 1.3 * vnoise(x / 11, y / 11, z / 11, sd + cur + 1)); dd = smax(dd, a + rough, 8); } }
           if (!L.nub) { if (dd < g1) { g2 = g1; g1 = dd; } else if (dd < g2) g2 = dd; }
-          d = smin(d, dd, L.nub ? 4 : L.bump ? kb * 2 : kb); if (info) { if (dd < I.best) { if (!L.nub && !L.bump) I.sec = I.best; I.best = dd; I.li = cur; I.s = ds; I.u = du; I.v = dv; I.r = dr; I.cap = dc; } else if (dd < I.sec) I.sec = dd; } }
+          d = smin(d, dd, L.nub ? (p.natural > 0 ? 4 + 3.5 * p.natural : 4) : L.stub ? kb * 0.9 : L.bump ? kb * 2 : p.natural > 0 ? kb * lerp(1, 1.4, p.natural) : kb); if (info) { if (dd < I.best) { if (!L.nub && !L.bump) I.sec = I.best; I.best = dd; I.li = cur; I.s = ds; I.u = du; I.v = dv; I.r = dr; I.cap = dc; I.face = fc; } else if (dd < I.sec) I.sec = dd; } }
         if (!g) break; cur = g[0]; dd = 1e9;
       }
       const L = C.all[g[0]], i = g[1], a = L.pts[i], b = L.pts[i + 1], X = b[0] - a[0], Y = b[1] - a[1], Z = b[2] - a[2], len = L.s[i + 1] - L.s[i], px = x - a[0], py = y - a[1], pz = z - a[2]; let u = (px * X + py * Y + pz * Z) / (len * len); const over = u < 0 ? u : u > 1 ? u - 1 : 0; u = u < 0 ? 0 : u > 1 ? 1 : u;
@@ -1689,17 +1723,24 @@ function solid(p0) {
     let b = 1e18; for (let i = 0; i < L.pts.length - 1; i++) { const a = L.pts[i], q = L.pts[i + 1], X = q[0] - a[0], Y = q[1] - a[1], Z = q[2] - a[2], l2 = X * X + Y * Y + Z * Z; const u0 = ((x - a[0]) * X + (y - a[1]) * Y + (z - a[2]) * Z) / l2, u = clamp(u0, 0, 1), vx = x - a[0] - X * u, vy = y - a[1] - Y * u, vz = z - a[2] - Z * u, d = vx * vx + vy * vy + vz * vz; if (d < b) { b = d; const r = L.rad[i], n = vx * L.N[i][0] + vz * L.N[i][2]; const ov = u0 < 0 && i === 0 ? u0 : u0 > 1 && i === L.pts.length - 2 ? u0 - 1 : 0; I.s = L.s[i] + (L.s[i + 1] - L.s[i]) * (u + ov); I.u = n / r; I.v = vy / L.rb[i]; I.r = r; } }
   };
   const skin = (x, y, z) => { // relief to add, after bare(…, true)
-    let L = C.all[I.li]; if (L.bump) L = L.host; if (!L.nub) { along(L, x, y, z); I.li = L.id; } const fade = sstep(0.5, 6, I.sec - I.best); let h = p.lumps * (0.75 * vnoise(x / 21, y / 21, z / 21, sd + 2) + 0.4 * vnoise(x / 9.5, y / 9.5, z / 9.5, sd + 3));
-    if (L.nub) return h * 0.6;
+    let L = C.all[I.li]; if (L.bump) L = L.host; if (!L.nub) { along(L, x, y, z); I.li = L.at; } const fade = sstep(0.5, 6, I.sec - I.best); let h = p.lumps * (0.75 * vnoise(x / 21, y / 21, z / 21, sd + 2) + 0.4 * vnoise(x / 9.5, y / 9.5, z / 9.5, sd + 3));
+    if (p.natural > 0) { const q = 23 * Math.sqrt(S), n = vnoise(x / q, y / q, z / q, sd + 21), m = vnoise(x / q / 1.9 + 7, y / q / 1.9, z / q / 1.9, sd + 22); h += p.natural * Math.min(2.2, I.r * 0.12) * (1.1 * clamp(n * 1.5, -0.8, 0.5) + 0.22 * m); }
+    if (I.face > 0.5) return 0; if (L.nub) return h * 0.6; const h0 = h;
     const th = Math.atan2(I.v, I.u), c = Math.cos(th), s = Math.sin(th), a = I.s + 0.0;
     if ((p.ringDepth > 0 || p.scallop > 0) && L.rings.length) {
-      const wob = p.ringTilt * (1.6 * vnoise(c * 1.3, s * 1.3, a / 26 + I.li * 7, sd + 5)) + p.ringRag * 0.55 * vnoise(x / 3.4, y / 3.4, z / 3.4, sd + 6); let ring = 0, lo = -1e9, hi = 1e9;
+      const wob = p.ringTilt * (1.6 * vnoise(c * 1.3, s * 1.3, a / 26 + I.li * 7, sd + 5)) + p.ringRag * (0.55 * vnoise(x / 3.4, y / 3.4, z / 3.4, sd + 6) + (p.natural || 0) * 1.7 * vnoise(x / 8, y / 8, z / 8, sd + 16)); let ring = 0, step = 0, lo = -1e9, hi = 1e9;
       for (const g of L.rings) { if (g.s < a - 26 || g.s > a + 26) continue; const e = a + wob - g.s - p.ringTilt * I.r * 0.22 * g.t1 * Math.cos(th - g.ph), w = p.ringW * 0.62 * g.w; if (e >= 0) lo = Math.max(lo, -e); else hi = Math.min(hi, -e);
-        if (e > -4 * w && e < 5 * w) { const br = 1 - p.ringRag * 0.9 * sstep(0.1, 0.6, vnoise(c * 1.7 + g.s, s * 1.7, g.s * 0.31, sd + 7)); ring += g.a * br * (e < 0 ? G(e / (w * 1.25)) : G(e / (w * 0.72)) - 0.5 * G((e - 1.7 * w) / (0.95 * w))); } }
-      h += p.ringDepth * ring * fade; if (lo > -40 && hi < 40) { const u = -lo / (hi - lo), sp = hi - lo; h += p.scallop * fade * Math.min(1, sp / 9) * 0.85 * (Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), 0.8) - 0.5); }
+        if (g.st && e > -16 && e < 2) step += g.st * (g.arc ? 1 - g.arc * sstep(-0.3, 0.7, Math.cos(th - g.c)) : 1) * (0.55 + 0.75 * vnoise(c * 1.5 + g.s, s * 1.5, 3.3, sd + 17)) * Math.exp(Math.min(0, e) / 5) * (1 - sstep(-0.25, 0.75, e)); // the edge of an old leaf: the skin climbs to it, then drops
+        if (e > -4 * w && e < 5 * w) { const br = 1 - p.ringRag * 0.9 * sstep(0.1, 0.6, vnoise(c * 1.7 + g.s, s * 1.7, g.s * 0.31, sd + 7)); ring += g.a * br * (g.arc ? 1 - g.arc * sstep(-0.3, 0.7, Math.cos(th - g.c)) : 1) * (e < 0 ? G(e / (w * 1.25)) : G(e / (w * 0.72)) - 0.5 * G((e - 1.7 * w) / (0.95 * w))); } }
+      h += p.ringDepth * ((1 + 0.15 * (p.natural || 0)) * ring + 2.1 * step) * fade; if (lo > -40 && hi < 40) { const u = -lo / (hi - lo), sp = hi - lo; h += p.scallop * (p.natural > 0 ? lerp(1, clamp(0.45 + 1.5 * vnoise(c * 1.1 + 4, s * 1.1, a / 24 + I.li * 3, sd + 18), 0, 1.3), p.natural) : 1) * fade * Math.min(1, sp / 9) * 0.85 * (Math.pow(Math.sin(Math.PI * clamp(u, 0, 1)), 0.8) - 0.5); }
     }
-    if (p.wrinkle > 0) { const k = Math.max(5, Math.round(TAU * I.r / 3.6)), w = vnoise(th / TAU * k + 60, a / 15 + I.li * 5, 0.5, sd + 8); h -= p.wrinkle * fade * G(w / 0.24) * sstep(-0.2, 0.5, vnoise(x / 17, y / 17, z / 17, sd + 9)); }
+    if (p.wrinkle > 0 && p.natural > 0) { // fine creases along the arm: they wander, fork and stop
+      const t2 = th + 0.22 * vnoise(x / 13, y / 13, z / 13, sd + 27), k = Math.max(7, Math.round(TAU * I.r / 2.9)), w = vnoise(t2 / TAU * k + 60, a / 17 + I.li * 5, 0.5, sd + 8), w2 = vnoise(t2 / TAU * k * 1.7 + 30, a / 11 + I.li * 5, 4.5, sd + 28), on = sstep(-0.45, 0.25, vnoise(x / 19, y / 19, z / 19, sd + 9)); h -= p.wrinkle * fade * (0.42 + 0.68 * on) * (1.1 * G(w / 0.26) + 0.45 * G(w2 / 0.3));
+    } else if (p.wrinkle > 0) { const k = Math.max(5, Math.round(TAU * I.r / 3.6)), w = vnoise(th / TAU * k + 60, a / 15 + I.li * 5, 0.5, sd + 8); h -= p.wrinkle * fade * G(w / 0.24) * sstep(-0.2, 0.5, vnoise(x / 17, y / 17, z / 17, sd + 9)); }
     if (p.dots > 0) { const q = 8.5, X = Math.floor(x / q), Y = Math.floor(y / q), Z = Math.floor(z / q); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const n = hash(X + i, Y + j + 91, (Z + k) * 7 + sd); if (n > 0.1) continue; const dx = x - (X + i + 0.2 + 6 * n) * q, dy = y - (Y + j + 0.15 + 7 * n) * q, dz = z - (Z + k + 0.8 - 6 * n) * q, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 30) { const d = Math.sqrt(d2), up = n < 0.03; h += p.dots * fade * (up ? 1.1 * G(d / 1.9) : -1.05 * G(d / 1.15) + 0.3 * G((d - 2.1) / 0.8)); } } }
+    if (p.natural > 0 && p.dots > 0) { // where roots sat: a small crater with a raised lip
+      const q = 12.5, X = Math.floor(x / q), Y = Math.floor(y / q), Z = Math.floor(z / q); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const n = hash(X + i + 311, Y + j, (Z + k) * 5 + sd); if (n > 0.09) continue; const n2 = n * 11.1, dx = x - (X + i + n2) * q, dy = y - (Y + j + (n2 * 7) % 1) * q, dz = z - (Z + k + (n2 * 13) % 1) * q, d2 = dx * dx + dy * dy + dz * dz; if (d2 < 36) { const d = Math.sqrt(d2), w = 0.8 + 0.6 * ((n2 * 29) % 1); h += p.natural * p.dots * fade * (-1.7 * G(d / (1.35 * w)) + 0.95 * G((d - 2.5 * w) / (0.85 * w))); } } }
+    if (p.natural > 0 && (p.wrinkle > 0 || p.dots > 0)) { const m = sstep(0.5, 0.62, vnoise(x / 14, y / 14, z / 10, sd + 24) + 0.12 * vnoise(x / 2.6, y / 2.6, z / 2.6, sd + 25)); if (m > 0) h = lerp(h, h0 - 0.2 + 0.12 * vnoise(x / 1.5, y / 9, z / 9, sd + 26), 0.8 * p.natural * m); } // scuffs: skin rubbed off
     return h;
   };
   const f = (x, y, z) => { let d = bare(x, y, z, true); if (d < 5 && d > -6) { d -= skin(x, y, z) * sstep(0, 5, z + 1); for (const m of marks) { const q = Math.hypot(x - m.p[0], y - m.p[1], z - m.p[2]) / m.r; if (q < 1) d -= m.h * (1 - q * q) ** 2; } } return smax(d, -z, 1.6); };
@@ -1863,7 +1904,7 @@ const PRESETS = {
   three: { label: 'Three volumes', p: { lobes: 3, girth: 1.12, contrast: 0.85, gesture: 0.9, nubs: 0.3 } },
   hug: { label: 'Curled arm', p: { habit: 'embrace', lobes: 6, gesture: 0.9 } },
 };
-const PRESET_BASE = ['habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'blend', 'cutEnds'];
+const PRESET_BASE = ['habit', 'lobes', 'girth', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'trunkVar', 'blend', 'cutEnds', 'natural'];
 const D2 = RZ.DEFAULTS2, smooth0 = { ringDepth: 0, scallop: 0, wrinkle: 0, lumps: 0, dots: 0, scarDepth: 0 };
 const SKINS = {
   natural: { label: 'Natural', p: Object.fromEntries(['ringSp', 'ringDepth', 'ringW', 'ringTilt', 'ringRag', 'scallop', 'wrinkle', 'lumps', 'dots', 'scarDepth'].map(k => [k, D2[k]])) },
@@ -1878,7 +1919,7 @@ const SKINS = {
 const pc = v => Math.round(v * 100) + '%';
 const SL = {
   branch: [['lobes', 'Fingers', 1, 16, 1, v => v], ['sky', 'Reach for the sky', 0, 1, .05, pc], ['gesture', 'Gesture', 0, 1, .05, pc], ['lean', 'Depth, front to back', 0, 1, .05, pc], ['open', 'Open space', 1, 16, 1, v => v + ' mm']],
-  finger: [['girth', 'Fullness', .7, 1.4, .02, v => '×' + v.toFixed(2)], ['contrast', 'Big against small', 0, 1, .05, pc], ['pinch', 'Narrow necks', 0, 1, .05, pc], ['thick', 'Thickness', .6, 1.05, .01, pc], ['nubs', 'Buds and nubs', 0, 1, .05, pc], ['cutEnds', 'Broken ends', 0, 1, .05, pc], ['blend', 'Soft joins', 3, 14, .5, v => v + ' mm']],
+  finger: [['natural', 'Dug-up look', 0, 1, .05, pc], ['girth', 'Fullness', .7, 1.4, .02, v => '×' + v.toFixed(2)], ['contrast', 'Big against small', 0, 1, .05, pc], ['pinch', 'Narrow necks', 0, 1, .05, pc], ['thick', 'Thickness', .6, 1.05, .01, pc], ['nubs', 'Buds and nubs', 0, 1, .05, pc], ['cutEnds', 'Snapped ends', 0, 1, .05, pc], ['blend', 'Soft joins', 3, 14, .5, v => v + ' mm']],
   size: [['height', 'Height', 120, 600, 5, v => v + ' mm']],
   base: [['trunkVar', 'Swell and pinch', 0, 1, .05, pc], ['rodIn', 'Rod room', 60, 300, 10, v => v + ' mm'], ['rodD', 'Rod Ø', 3, 12, 1, v => v + ' mm']],
   rings: [['ringSp', 'Spacing', 2.5, 28, .5, v => v + ' mm'], ['ringDepth', 'Height', 0, 1.6, .05, v => v.toFixed(2) + ' mm'], ['ringW', 'Line width', 1, 3, .1, v => v.toFixed(1) + ' mm'], ['ringTilt', 'Waviness', 0, 1, .05, v => Math.round(v * 100) + '%'], ['ringRag', 'Ragged & broken', 0, 1, .05, pc], ['scallop', 'Swell between rings', 0, 2, .05, v => v.toFixed(2) + ' mm']],
@@ -1890,15 +1931,31 @@ const SL = {
   rest: [['rest', 'Flat pad', 0, 8, .5, v => v + ' mm']],
   mold: [['plasterWall', 'Plaster wall', 15, 60, 1, v => v + ' mm'], ['draft', 'Min. draft', 0, 5, .5, v => v + '°']],
 };
-const SHAPE_KEYS = new Set(['height', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'edits', 'marks', 'depth', 'pods', 'trunkVar', 'habit', 'rodIn', 'parting', 'tree', 'girth', 'rodD', 'abstract', 'pose', 'baseCut', 'seed', 'lobes', 'angle', 'chain', 'knobs', 'rise', 'bend', 'lobeLen', 'lobeW', 'flat', 'neck', 'plump', 'lenVar', 'wVar', 'blend', 'scale', 'shoots', 'cutEnds', 'buds', 'angleVar', 'rest']);
+const SHAPE_KEYS = new Set(['natural', 'height', 'contrast', 'pinch', 'sky', 'gesture', 'lean', 'thick', 'open', 'nubs', 'edits', 'marks', 'depth', 'pods', 'trunkVar', 'habit', 'rodIn', 'parting', 'tree', 'girth', 'rodD', 'abstract', 'pose', 'baseCut', 'seed', 'lobes', 'angle', 'chain', 'knobs', 'rise', 'bend', 'lobeLen', 'lobeW', 'flat', 'neck', 'plump', 'lenVar', 'wVar', 'blend', 'scale', 'shoots', 'cutEnds', 'buds', 'angleVar', 'rest']);
 
 const UP = () => P.pose !== 'lie';
 const NEW = { ...RZ.DEFAULTS, ...RZ.DEFAULTS2 }, isNew = () => P.eng === 2;
 let P = { ...NEW, seed: 5, name: 'Zingiber officinale I', detachList: [], edits: {}, marks: [] };
-const opened = q => q.eng === 2 ? { ...NEW, edits: {}, marks: [], ...q } : { ...RZ.DEFAULTS, ...q, eng: 1 }; // designs saved before the new generator keep their own
+const opened = q => q.eng === 2 ? { ...NEW, edits: {}, marks: [], natural: 0, ...q } : { ...RZ.DEFAULTS, ...q, eng: 1 }; // designs saved before the new generator keep their own
+// the current design stays in the browser, so a reload opens on it again. Anything that doesn't fit is dropped for the normal start
+const NOW = 'rhizoma-now'; let nowTimer = 0, fromNow = false;
+function keepNow() { clearTimeout(nowTimer); try { localStorage.setItem(NOW, JSON.stringify({ v: 1, params: P })); } catch (e) {} }
+const keepSoon = () => { clearTimeout(nowTimer); nowTimer = setTimeout(keepNow, 250); };
+function readNow() {
+  try {
+    const j = JSON.parse(localStorage.getItem(NOW)); if (!j || j.v !== 1 || !j.params || typeof j.params !== 'object' || !Number.isFinite(j.params.seed)) return null;
+    const base = j.params.eng === 2 ? NEW : RZ.DEFAULTS, q = opened(j.params), num = (o, ks) => o && typeof o === 'object' && ks.every(k => o[k] === undefined || Number.isFinite(o[k]));
+    for (const k of Object.keys(base)) if (base[k] !== null && (typeof q[k] !== typeof base[k] || Array.isArray(q[k]) !== Array.isArray(base[k]) || typeof base[k] === 'number' && !Number.isFinite(q[k]))) return null;
+    for (const [k, , a, b] of Object.values(SL).flat()) if (typeof q[k] === 'number' && q.eng === 2 && (q[k] < a - (b - a) || q[k] > b + (b - a))) return null;
+    if (typeof q.name !== 'string' || !q.edits || Array.isArray(q.edits) || !Array.isArray(q.marks) || !Object.values(q.edits).every(e => num(e, ['len', 'girth', 'turn', 'lean', 'off'])) || !q.marks.every(m => num(m, ['l', 'i', 'r', 'h']) && Array.isArray(m.o) && m.o.length === 3 && m.o.every(Number.isFinite))) return null;
+    return q;
+  } catch (e) { return null; }
+}
+{ const q = readNow(); if (q) { P = q; fromNow = true; } }
+addEventListener('pagehide', keepNow); document.addEventListener('visibilitychange', () => document.hidden && keepNow());
 // ---------- history ----------
 let hist = [], hpos = -1;
-function pushHistory() { hist = hist.slice(0, hpos + 1); hist.push(JSON.stringify(P)); if (hist.length > 80) hist.shift(); hpos = hist.length - 1; $('#undo').disabled = hpos <= 0; $('#redo').disabled = true; }
+function pushHistory() { keepSoon(); hist = hist.slice(0, hpos + 1); hist.push(JSON.stringify(P)); if (hist.length > 80) hist.shift(); hpos = hist.length - 1; $('#undo').disabled = hpos <= 0; $('#redo').disabled = true; }
 function restore(i) { hpos = i; P = JSON.parse(hist[i]); $('#undo').disabled = hpos <= 0; $('#redo').disabled = hpos >= hist.length - 1; syncUI(); change('all'); }
 $('#undo').onclick = () => hpos > 0 && restore(hpos - 1);
 $('#redo').onclick = () => hpos < hist.length - 1 && restore(hpos + 1);
@@ -1942,7 +1999,7 @@ $('#regrow').onclick = () => { const keep = Object.fromEntries(['name', 'clay', 
 seg('#exRes', 'exRes', () => {});
 $('#safeSkin').onchange = e => { P.safeSkin = e.target.checked; pushHistory(); change('safeSkin'); };
 $('#ridges').onchange = e => { P.ridges = e.target.checked; pushHistory(); change('ridges'); };
-$('#name').oninput = e => { P.name = e.target.value; };
+$('#name').oninput = e => { P.name = e.target.value; keepSoon(); };
 $('#seed').onchange = e => { P.seed = clamp(Math.round(+e.target.value || 1), 1, 99999); fresh(); pushHistory(); syncUI(); change('seed'); };
 // New hand leans toward the hands the artist picked (seeds 2, 74, 207, 214): a clear body with full arms rising around it. A seed always keeps its own hand.
 const LEAN = { crown: .3, gnarled: .25, candelabra: .25, dancer: .08, pagoda: .06, reaching: .03, figure: .015, embrace: .015 };
@@ -2045,7 +2102,7 @@ function previewH(fine) {
 }
 let lastChange = 0;
 function change(what, dragging) {
-  lastChange = performance.now();
+  lastChange = performance.now(); keepSoon();
   if (what === 'seed' || what === 'all' || SHAPE_KEYS.has(what)) { if (P.detach === 'manual') P.detachList = P.detachList.filter(i => i < P.lobes); }
   clearTimeout(fineTimer);
   dirty = true; if (!building) rebuild(false);
@@ -2065,7 +2122,7 @@ async function rebuild(fine) {
     const h = previewH(fine);
     const B = await job('build', { p: { ...P }, det, h, opt: { owners: true, lines: true, plans: plansFor(det) } });
     if (!dirty) { state = { ...B, det, h, fine }; show(); }
-  } catch (e) { console.error(e); $('#busy').textContent = 'Error: ' + e.message; building = false; return; }
+  } catch (e) { if (fromNow && !state) { fromNow = false; P = { ...NEW, seed: 5, name: 'Zingiber officinale I', detachList: [], edits: {}, marks: [] }; hist = []; hpos = -1; pushHistory(); syncUI(); return rebuild(false); } console.error(e); $('#busy').textContent = 'Error: ' + e.message; building = false; return; }
   building = false;
   if (dirty) return rebuild(false);
   $('#busy').hidden = true;
@@ -2276,7 +2333,11 @@ async function makeSeries() {
 // ---------- library ----------
 const LK = 'rhizoma-library-v1';
 const libGet = () => { try { return JSON.parse(localStorage.getItem(LK) || '[]'); } catch (e) { return []; } };
-function libShow() { const L = libGet(); $('#lib').innerHTML = L.length ? L.map((it, i) => `<div><span>${it.params.name}</span><button data-o="${i}">Open</button><button data-d="${i}">Delete</button></div>`).join('') : '<p class="note">Nothing saved yet.</p>'; $$('#lib [data-o]').forEach(b => b.onclick = () => { P = opened(libGet()[+b.dataset.o].params); pushHistory(); syncUI(); change('all'); }); $$('#lib [data-d]').forEach(b => b.onclick = () => { const L = libGet(); L.splice(+b.dataset.d, 1); localStorage.setItem(LK, JSON.stringify(L)); libShow(); }); }
+function libShow() { const L = libGet(); $('#lib').innerHTML = L.length ? L.map((it, i) => `<div><span>${it.params.name}</span><button data-o="${i}">Open</button><button data-d="${i}">Delete</button></div>`).join('') : '<p class="note">Nothing saved yet.</p>'; $$('#lib [data-o]').forEach(b => b.onclick = () => { P = opened(libGet()[+b.dataset.o].params); pushHistory(); syncUI(); change('all'); }); $$('#lib [data-d]').forEach(b => b.onclick = () => { const L = libGet(), at = +b.dataset.d, it = L.splice(at, 1)[0]; localStorage.setItem(LK, JSON.stringify(L)); libShow(); libUndo(it, at); }); }
+function libUndo(it, at) { // ten seconds to change your mind
+  const d = document.createElement('div'), t = document.createElement('span'), b = document.createElement('button'); d.id = 'libUndo'; t.textContent = `Deleted ${it.params.name}`; b.textContent = 'Undo'; d.append(t, b); const row = $('#lib').children[at]; row && row.tagName === 'DIV' ? row.before(d) : $('#lib').append(d);
+  const off = setTimeout(() => d.remove(), 10000); b.onclick = () => { clearTimeout(off); const L = libGet(); L.splice(Math.min(at, L.length), 0, it); try { localStorage.setItem(LK, JSON.stringify(L)); } catch (e) {} libShow(); }; b.focus();
+}
 $('#libSave').onclick = () => { const L = libGet(); L.unshift({ params: { ...P }, at: Date.now() }); try { localStorage.setItem(LK, JSON.stringify(L.slice(0, 60))); } catch (e) {} libShow(); };
 $('#libFile').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const j = JSON.parse(await f.text()); if (!j.params) throw 0; P = opened(j.params); pushHistory(); syncUI(); change('all'); } catch (er) { $('#lib').insertAdjacentHTML('afterbegin', '<div class="warn">That file is not a Rhizoma settings file.</div>'); } e.target.value = ''; };
 libShow();
